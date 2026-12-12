@@ -8,3 +8,4 @@ playwright-report/
 .banco-local/
 /public/maplibre-worker.mjs
 /public/geo/
+test-results/

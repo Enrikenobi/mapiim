@@ -6,6 +6,10 @@
     "dev": "node scripts/map-worker.mjs && node scripts/mapa-estatico.mjs && next dev",
     "build": "node scripts/map-worker.mjs && node scripts/mapa-estatico.mjs && next build",
     "start": "next start",
+    "lint": "oxlint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
     "check": "node scripts/database.mjs check",
     "db:init": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.admin scripts/database.mjs init",
     "db:import": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.admin scripts/database.mjs import",
@@ -29,12 +33,15 @@
     "@electric-sql/pglite": "^0.6.3",
     "@electric-sql/pglite-postgis": "^0.3.3",
     "@electric-sql/pglite-socket": "^0.3.3",
+    "@playwright/test": "^1.63.0",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^7.0.2"
+    "oxlint": "^1.97.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "license": "MIT",
   "engines": {

@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
+import Link from 'next/link';
 import {usePathname,useRouter} from 'next/navigation';
 import {X, ChevronRight, MapPin, ArrowLeft, List, Info, Search, Maximize} from 'lucide-react';
 import Topo from './topo';
@@ -11,8 +12,8 @@ import type {MultiPolygon} from 'geojson';
 export type Bairro={id:string;nome:string;sigla:string;faixa:number;geom:MultiPolygon;centro:[number,number]};
 import {colors} from './cores';
 import {slug} from '../lib/slug';
+import {filtroDaUrl,normalizar} from '../lib/filtro';
 import {faixas as ranges,ibge,anuario} from './fontes';
-const norm=(s:string)=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
 const paths=['/mapa','/dados','/comunidade'];
 
 /** Mapa, dados e comunidade compartilham o estado: os bairros carregam uma vez só. */
@@ -36,11 +37,10 @@ export default function Explorer(){
    // Reaplica sempre que a URL do mapa muda, inclusive ao voltar no histórico.
    if(!rows.length||tab!==0||location.search===applied.current)return;
    applied.current=location.search;
-   const q=new URLSearchParams(location.search),b=rows.find(r=>r.id===q.get('bairro')),f=Number(q.get('faixa'));
-   const termo=q.get('busca')?.trim()||'',achados=termo?rows.filter(r=>norm(r.nome).includes(norm(termo))):[];
-   if(b)choose(b);else if(achados.length===1)choose(achados[0]);
-   else if(termo){clear();search(termo);setShow(true)}
-   else clear(q.has('faixa')&&f>=0&&f<6?f:-1);
+   const filtro=filtroDaUrl(location.search,rows);
+   if('bairro' in filtro)choose(filtro.bairro);
+   else if('busca' in filtro){clear();search(filtro.busca);setShow(true)}
+   else clear(filtro.faixa);
  },[rows,tab,history]);
  useEffect(()=>{
    const c=new AbortController();
@@ -54,7 +54,7 @@ export default function Explorer(){
  },[]);
  const k=selected?.faixa??(group<0?5:group);
  const same=rows.filter(b=>b.faixa===k&&b.id!==selected?.id);
- const found=rows.filter(b=>norm(b.nome).includes(norm(query)));
+ const found=rows.filter(b=>normalizar(b.nome).includes(normalizar(query)));
  const loading=error?<p role="alert">Não foi possível carregar os bairros. <button className="botao pequeno secundario" onClick={()=>location.reload()}>Tentar novamente</button></p>:<p role="status">Carregando bairros…</p>;
  const item=(b:Bairro)=><button className="item" key={b.id} onClick={()=>choose(b)}>
   <i style={{background:colors[b.faixa]}}/>{b.nome}<ChevronRight size={17}/></button>;
@@ -84,7 +84,7 @@ export default function Explorer(){
     <button className="link" onClick={()=>clear(k)}>Comparar bairros na mesma faixa <ChevronRight size={15}/></button>
     <a className="link" href={'/bairros/'+slug(selected.nome)}>Abrir a página do bairro <ChevronRight size={15}/></a></>:
     <div className="criteria"><label>Ocorrência<select aria-label="Ocorrência" value="transeunte" onChange={e=>go(Number(e.target.value))}><option value="transeunte">Roubo a transeunte</option><option value="1">Celulares · municípios</option><option value="2">Relatos de celulares</option></select></label>
-    <label>Período<span>2025</span></label></div>}
+    <div className="campo">Período<span>2025</span></div></div>}
    {!rows.length?loading:<>
     {!selected&&<div className="callout"><Info size={18}/><div><b>{same.length} bairros {group<0?'na maior faixa':'na faixa selecionada'}</b>
       <p>Cada bairro em destaque teve de {ranges[k].replace('–',' a ')} registros no ano.</p></div></div>}
@@ -113,7 +113,7 @@ export default function Explorer(){
   <h3>Outras camadas</h3><p>Dados traz indicadores municipais de celulares. Comunidade reúne relatos voluntários em áreas aproximadas, após moderação. Ausência de dados não significa ausência de ocorrências.</p>
   <p><a href={anuario} target="_blank" rel="noreferrer">Consultar o mapa original da SSP-AM</a> · <a href={ibge}>Malha do IBGE</a></p>
   {importado&&<p>Importação da malha e faixas em {new Date(importado+'T12:00:00Z').toLocaleDateString('pt-BR',{timeZone:'America/Manaus'})}.</p>}
-  <a href="/sobre">Metodologia completa</a> · <a href="https://github.com/Enrikenobi/mapiim">Código no GitHub</a>
+  <Link href="/sobre">Metodologia completa</Link> · <a href="https://github.com/Enrikenobi/mapiim">Código no GitHub</a>
  </dialog>
  </>;
 }

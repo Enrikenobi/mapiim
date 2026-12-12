@@ -26,7 +26,7 @@ export default async function Imagem({params}:{params:Promise<{slug:string}>}){
   <div style={{display:'flex',width:'100%',height:'100%',background:tema.page,fontFamily:'DM Sans',color:ink}}>
    <div style={{display:'flex',flexDirection:'column',width:680,padding:'52px 56px 44px'}}>
     <div style={{display:'flex',alignItems:'center',gap:14,fontSize:34,fontWeight:800,letterSpacing:-1.6}}>
-     <img src={icone} width={46} height={46}/>Mapiim
+     <img src={icone} width={46} height={46} alt=""/>Mapiim
     </div>
     <div style={{display:'flex',flexDirection:'column',marginTop:'auto'}}>
      <div style={{fontSize:30,fontWeight:500,color:muted}}>Assaltos no bairro</div>
@@ -42,7 +42,7 @@ export default async function Imagem({params}:{params:Promise<{slug:string}>}){
     </div>
     <div style={{fontSize:21,fontWeight:500,color:muted,marginTop:26}}>Fonte: SSP-AM, Anuário 2026 · Limites: IBGE</div>
    </div>
-   <img src={mapa} width={520} height={630}/>
+   <img src={mapa} width={520} height={630} alt=""/>
   </div>,
   {...size,fonts:[{name:'DM Sans',data:fonte(500),weight:500,style:'normal'},{name:'DM Sans',data:fonte(800),weight:800,style:'normal'}]}
  );
