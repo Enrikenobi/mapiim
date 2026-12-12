@@ -1,6 +1,8 @@
 'use client';
 import { FormEvent, useState } from 'react';
-import Marca from '../marca';
+import {LogOut, RefreshCw, ShieldCheck} from 'lucide-react';
+import Topo from '../topo';
+import Rodape from '../rodape';
 
 type Row = {id:string; nome:string; tipo:string; mes:string; gx:number;gy:number;criado:string};
 export default function Moderacao() {
@@ -29,16 +31,18 @@ export default function Moderacao() {
     if (response.ok) { setRows(values=>values.filter(row=>row.id!==id)); setStatus('Decisão registrada.'); }
     else { setStatus('Não foi possível registrar a decisão. Atualize a fila.'); }
   }
-  return <><Marca moderacao/><main className="moderacao card"><h1>Moderação</h1>
-    {!auth && <form onSubmit={login}><label>Usuário<input name="usuario" required autoComplete="username"/></label>
-      <label>Senha<input name="senha" type="password" required autoComplete="current-password"/></label><button>Entrar</button></form>}
-    {auth && <div className="actions"><button onClick={()=>void run(()=>load(auth))}>Atualizar fila</button>
-      <button onClick={()=>{setAuth('');setRows([]);setStatus('');}}>Sair</button></div>}
-    <p role="status">{status}</p>
-    <ul>{rows.map(row=><li key={row.id}><p>{row.nome} · {row.tipo} · {row.mes.slice(0,7)} · célula {row.gx}/{row.gy}
-      {' · recebido em '}{new Date(row.criado).toLocaleString('pt-BR',{timeZone:'America/Manaus'})}</p>
-      <div className="actions"><button onClick={()=>void run(()=>decide(row.id,'aprovado'))}>Aprovar</button>
-      <button onClick={()=>void run(()=>decide(row.id,'rejeitado'))}>Rejeitar</button></div></li>)}</ul>
-    {rows.length===100 && <button onClick={()=>void run(()=>load(auth,rows.at(-1)!.id))}>Página seguinte</button>}
-  </main></>;
+  return <><Topo/><main className="moderacao">
+    <div className="eyebrow"><ShieldCheck size={15} aria-hidden/>Comunidade</div>
+    <h1>Moderação</h1>
+    {!auth && <form className="cartao" onSubmit={login}><label>Usuário<input name="usuario" required autoComplete="username"/></label>
+      <label>Senha<input name="senha" type="password" required autoComplete="current-password"/></label><button className="botao">Entrar</button></form>}
+    {auth && <div className="acoesFila"><button className="botao secundario" onClick={()=>void run(()=>load(auth))}><RefreshCw size={17} aria-hidden/>Atualizar fila</button>
+      <button className="botao secundario" onClick={()=>{setAuth('');setRows([]);setStatus('');}}><LogOut size={17} aria-hidden/>Sair</button></div>}
+    <p className="hint" role="status">{status}</p>
+    <ul className="fila">{rows.map(row=><li key={row.id}><p><b>{row.nome}</b> · {row.tipo} · {row.mes.slice(0,7)}
+      <small>Célula {row.gx}/{row.gy} · recebido em {new Date(row.criado).toLocaleString('pt-BR',{timeZone:'America/Manaus'})}</small></p>
+      <div className="acoesFila"><button className="botao pequeno" onClick={()=>void run(()=>decide(row.id,'aprovado'))}>Aprovar</button>
+      <button className="botao pequeno secundario" onClick={()=>void run(()=>decide(row.id,'rejeitado'))}>Rejeitar</button></div></li>)}</ul>
+    {rows.length===100 && <button className="botao secundario" onClick={()=>void run(()=>load(auth,rows.at(-1)!.id))}>Página seguinte</button>}
+  </main><Rodape/></>;
 }

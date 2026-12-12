@@ -4,6 +4,7 @@ import './style.css';
 import './mapa.css';
 import './inicio.css';
 import './bairros.css';
+import './dados.css';
 import {site} from '../lib/site';
 
 export const metadata: Metadata = {

@@ -1,102 +1,52 @@
-.topo{height:var(--head);padding:0 32px;gap:30px;flex-wrap:nowrap;position:relative;z-index:3}
-.topo .marca{font-size:23px;gap:10px}
-.topo nav,.topo nav a,.topo .help,.send,.link,.outline,.eyebrow,.between,.item,.sectionTitle,.criteria label span{display:flex;align-items:center}
-.topo button,.panel button,.stage button:where(:not(.maplibregl-ctrl button)),.rangeBar,.chart button,dialog button{background:none;border:0;padding:0;border-radius:0;gap:9px;font-weight:650;font-size:14px;text-align:left}
-.topo nav{height:100%;gap:30px;margin-left:36px}
-.topo nav a,.topo .help{color:var(--muted);text-decoration:none;gap:9px;font-weight:650;font-size:14px}
-.topo nav a{height:100%;border-bottom:3px solid transparent;padding:3px 4px 0}
-.topo nav a[aria-current],.topo nav a:hover,.topo .help:hover,.topo .help[aria-current]{color:var(--teal);border-color:var(--teal)}
-.topo .help{margin-left:auto}
-.topo .send{background:var(--teal);color:#fff;padding:12px 17px;border-radius:10px;text-decoration:none;gap:8px;font-weight:700;font-size:14px}
-.topo .send:hover{background:var(--ink)}
-.explorer{height:calc(100dvh - var(--head));width:100%;max-width:none;margin:0;padding:0;display:grid;grid-template-columns:clamp(350px,29vw,410px) minmax(0,1fr);background:white}
+/* Tela do mapa (/mapa). Tokens e componentes em style.css. */
+.explorer{height:calc(100dvh - var(--head));width:100%;display:grid;grid-template-columns:clamp(350px,29vw,410px) minmax(0,1fr);background:var(--surface)}
 .panel{padding:28px;overflow:auto;scrollbar-width:thin;border-right:1px solid var(--line)}
-.eyebrow{color:var(--teal);font-size:12px;font-weight:800;letter-spacing:.085em;text-transform:uppercase;gap:7px}
-.explorer h1,.municipal h1{font-size:30px;margin:9px 0 22px;font-weight:800;letter-spacing:-.05em}
+.explorer h1{font-size:30px;margin:9px 0 22px;font-weight:800;letter-spacing:-.05em}
 .criteria{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:10px;margin:20px 0}
-.criteria label,.filters label{font-size:13px;min-width:0}
-.criteria select,.criteria label span,.filters select,.filters input,.municipal input,.municipal select{width:100%;border:1px solid #cbd8d6;padding:9px 11px;font-size:14px;font-weight:550;min-height:44px;border-radius:10px}
-.between,.sectionTitle{justify-content:space-between;gap:8px}
-.between h2,.panel h2{font-size:17px;margin:0;letter-spacing:-.035em}
-.panel .link,.chart .link{color:var(--teal);font-size:13px;margin:12px 0}
+.criteria label span{display:flex;align-items:center;min-height:44px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:var(--r);font-size:14px;font-weight:550}
+.panel h2{font-size:17px;margin:0;letter-spacing:-.035em}
+.panel .link{margin:12px 0}
 .panel .back{margin:0 0 20px}
-.hint,.callout p,.intro,.municipal p,dialog p{font-size:14px;color:var(--muted);line-height:1.55}
-.callout{display:flex;gap:11px;background:#eff6f3;border-radius:14px;padding:16px;margin:22px 0;font-size:14px}
-.callout svg,.item svg{flex:none;color:var(--teal)}
-.callout p{margin:4px 0 0;font-size:13px}
-.chip{font-size:12px;font-weight:750;border-radius:8px;background:#f0f3f2;color:#496067;padding:4px 9px;white-space:nowrap}
 .names{margin:8px 0 16px}
-.panel .item,.stage .suggestions .item{width:100%;min-height:45px;border-bottom:1px solid var(--line);gap:12px}
+.item{display:flex;align-items:center;width:100%;min-height:45px;border-bottom:1px solid var(--line);gap:12px;font-weight:650;font-size:14px;text-align:left}
 .item i,.stage .pin:before{display:block;flex:none;width:11px;height:11px;border-radius:50%}
-.item svg{margin-left:auto;color:var(--muted)}
-.panel .item:hover,.suggestions .item:hover,.chart .rangeBar:hover{background:#edf6f3}
-.panel .outline{border:1px solid #bcd2ce;width:100%;padding:11px;border-radius:10px;color:var(--teal);justify-content:center}
-.sources{margin:22px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.65}
-.sources a{color:inherit;text-decoration:none}.sources a:hover{text-decoration:underline}
-.metric{background:#f5f7f6;border-left:5px solid;border-radius:12px;padding:18px;margin:20px 0}
-.metric strong{display:block;font-size:32px;letter-spacing:-.05em}
-.metric+.hint~.between{margin-top:24px}
-.stage{position:relative;isolation:isolate;background:#e5ece8;min-width:0;overflow:hidden}
+.item svg{margin-left:auto;color:var(--muted);flex:none}
+.item:hover{background:var(--hover)}
+.panel .botao{width:100%}
+.stage{position:relative;isolation:isolate;background:var(--stage);min-width:0;overflow:hidden}
 .districtMap{position:absolute;inset:0}
-.finder,.key,.stage button.fit,.stage button.pin,.mapFailure{position:absolute;background:#fff;box-shadow:var(--sh);border-radius:14px}
+.finder,.key,.stage button.fit,.stage button.pin,.mapFailure{position:absolute;background:var(--surface);box-shadow:var(--sh);border-radius:var(--r-md)}
 .finder{top:22px;left:22px;width:min(390px,calc(100% - 100px));z-index:2}
-.finder form{align-items:center;padding:0 16px;height:52px;color:#52686a;flex-wrap:nowrap}
-.finder input{flex:1;border:0;background:transparent;padding:6px 0;font-size:15px}
+.finder form{display:flex;align-items:center;gap:10px;padding:0 16px;height:52px;color:#52686a}
+.finder input{flex:1;border:0;background:transparent;padding:6px 0;font-size:15px;min-height:0}
+.finder input:focus-visible{outline:0}
+.finder:focus-within{outline:2px solid var(--teal)}
 .suggestions{overflow:auto;max-height:35vh;padding:0 16px;font-size:14px}
 .stage .maplibregl-ctrl-top-right{top:12px;right:12px}
-.stage .maplibregl-ctrl-group{box-shadow:var(--sh);border-radius:10px;overflow:hidden}
+.stage .maplibregl-ctrl-group{box-shadow:var(--sh);border-radius:var(--r);overflow:hidden}
 .stage .maplibregl-ctrl-group button{width:40px;height:40px}
-.stage button.fit{top:114px;right:22px;width:40px;height:40px;display:grid;place-items:center;border-radius:10px}
+.stage button.fit{top:114px;right:22px;width:40px;height:40px;display:grid;place-items:center;border-radius:var(--r)}
 .stage button.pin{display:flex;align-items:center;padding:6px 10px;font:750 13px 'DM Sans',sans-serif;gap:6px;white-space:nowrap;border-radius:9px}
 .stage .pin:before{content:'';width:8px;height:8px;background:var(--cor)}
 .key{left:22px;bottom:28px;padding:14px 18px;font-size:13px;width:min(460px,calc(100% - 44px))}
 .key span{color:var(--muted);font-size:12px}
 .ramp{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:9px}
-.stage .ramp button{font-size:11px;text-align:center;white-space:nowrap}
+.ramp button{font-size:11px;font-weight:650;text-align:center;white-space:nowrap}
 .ramp i{display:block;height:10px;border-radius:2px;margin-bottom:5px}
-.stage .ramp button[aria-pressed=true] i,.ramp button:hover i{outline:2px solid var(--ink);outline-offset:1px}
+.ramp button[aria-pressed=true] i,.ramp button:hover i{outline:2px solid var(--ink);outline-offset:1px}
 .mapFailure{top:76px;left:18px;font-size:13px;padding:10px;max-width:75%}
-.municipal{max-width:1240px;padding-top:34px}
-.municipal h1{font-size:36px;margin-bottom:8px}
-.municipal .intro{font-size:16px;margin-bottom:24px}
-.municipal .chart,.municipal .report{padding:24px;border-radius:18px;border:1px solid var(--line)}
-.chart .between h2{font-size:21px}
-.chart .rangeBar{display:grid;grid-template-columns:76px 1fr 38px;align-items:center;gap:14px;width:100%;padding:7px 0}
-.rangeBar>span:nth-child(2){background:#f2f5f4;border-radius:5px}
-.rangeBar i{display:block;height:16px;border-radius:5px}
-.chart .sources{margin-top:12px}
-.municipal .sectionTitle{margin:30px 0 14px}
-.municipal .sectionTitle h2{font-size:22px}
-.municipal .filters{margin-bottom:15px}
-.municipal .address{margin-bottom:18px}
-.municipal .address summary{cursor:pointer;color:var(--teal);font-weight:650}
-.municipal .layout .card h2{letter-spacing:-.04em}
-.municipal footer{margin-top:28px;border-radius:12px}
-.municipal .report{scroll-margin-top:20px}
-.municipal .report form{margin-top:18px}
-.municipal .report button{min-height:44px}
-dialog{color:var(--ink);width:min(520px,92%);border:0;border-radius:20px;padding:28px;box-shadow:var(--sh)}
-dialog::backdrop{background:#082f35a1}dialog h3{font-size:17px;margin:20px 0 6px}dialog a{font-size:14px}
-@media(max-width:1100px){.topo{padding:0 18px;gap:18px}.topo nav{margin:0;gap:14px}.help span{display:none}.panel{padding:22px}.explorer{grid-template-columns:335px minmax(0,1fr)}.stage .ramp button{font-size:10px}}
+@media(max-width:1100px){.panel{padding:22px}.explorer{grid-template-columns:335px minmax(0,1fr)}.ramp button{font-size:10px}}
 @media(max-width:840px){
- :root{--head:60px}
- .topo{padding:0 14px;gap:14px}.topo .marca{font-size:21px}.topo .send{font-size:13px;padding:9px 12px;gap:5px}
- .topo nav{position:fixed;bottom:0;left:0;right:0;height:calc(62px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:white;box-shadow:0 -3px 16px #102f3212;border-top:1px solid var(--line);justify-content:space-around;gap:0}
- .topo nav a{font-size:12px;flex-direction:column;justify-content:center;gap:4px;width:33.33%;border:0;border-top:3px solid transparent;padding:0}
  .explorer{display:flex;height:auto;flex-direction:column;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
  .stage{order:-1;height:clamp(355px,53dvh,580px)}
  .panel{padding:19px 20px;overflow:visible;border:none}.explorer h1{font-size:25px;margin:6px 0 16px}
- .criteria{margin:14px 0}.callout{margin:15px 0}
+ .criteria{margin:14px 0}.panel .callout{margin:15px 0}
  .finder{top:12px;left:12px;width:calc(100% - 75px)}
  .finder form{height:44px;padding:0 12px}.finder input{font-size:16px}
  .stage .maplibregl-ctrl-top-right{top:2px;right:2px}
  .stage button.fit{top:103px;right:12px}
  .key{bottom:20px;left:10px;width:calc(100% - 20px);padding:10px 12px;font-size:12px}
- .ramp{gap:3px;margin-top:5px}.stage .ramp button{font-size:clamp(8px,2.4vw,11px)}.ramp i{height:8px;margin-bottom:3px}
+ .ramp{gap:3px;margin-top:5px}.ramp button{font-size:clamp(8px,2.4vw,11px)}.ramp i{height:8px;margin-bottom:3px}
  .stage button.pin{font-size:10px;padding:4px 6px;gap:3px}
- .municipal{padding:24px 15px calc(88px + env(safe-area-inset-bottom))}.municipal h1{font-size:28px}
- .municipal .chart,.municipal .report{padding:16px}.chart .between h2{font-size:18px}
- .municipal .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.municipal .filters input,.municipal .filters select{padding:8px;min-width:0}
- .municipal .layout{grid-template-columns:1fr}.municipal .report label{width:100%}.municipal .report button{font-size:14px}
  .maplibregl-ctrl-attrib{font-size:9px}
 }

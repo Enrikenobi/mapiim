@@ -1,62 +1,137 @@
+/*
+ * Design system do Mapiim.
+ * Tokens e componentes compartilhados por todas as telas: mapa, dados, comunidade,
+ * página inicial, bairros, sobre e moderação. As folhas de cada tela (mapa.css,
+ * dados.css, inicio.css, bairros.css) só cuidam do layout próprio e usam estes tokens.
+ * As cores que o JavaScript precisa (MapLibre, imagem OG) ficam espelhadas em app/cores.ts.
+ */
 *{box-sizing:border-box}
 @font-face{font-family:"DM Sans";src:url(/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
-:root{--ink:#102f32;--teal:#00695d;--gold:#ffd243;--line:#dfe6e4;--muted:#536970;--stage:#e5ece8;--sh:0 4px 18px #15312e1c,0 1px 4px #101a1d14;--head:74px;color:var(--ink);background:#f5f7f5;font:16px/1.5 "DM Sans",system-ui,sans-serif;scroll-behavior:smooth}
+:root{
+ /* Cor */
+ --ink:#102f32;          /* texto principal, rodapé, contorno de seleção */
+ --teal:#00695d;         /* ação principal, links, item ativo */
+ --gold:#ffd243;         /* foco e ressalvas */
+ --muted:#536970;        /* texto secundário */
+ --soft:#9db0ad;         /* ícones discretos, separadores de texto */
+ --page:#f5f7f5;         /* fundo da página */
+ --surface:#fff;         /* cartões, painéis, controles */
+ --stage:#e5ece8;        /* fundo de mapas e ilustrações */
+ --tint:#eff6f3;         /* blocos de destaque suave (callout, botão suave) */
+ --hover:#edf6f3;        /* fundo de linha ao passar o mouse */
+ --track:#f0f3f2;        /* trilho de barras, chips */
+ --line:#dfe6e4;         /* divisórias */
+ --line-strong:#cbd8d6;  /* borda de campos e botões secundários */
+ --warn:#fff7d9;         /* fundo da ressalva */
+ /* Forma */
+ --r-sm:8px;--r:10px;--r-md:14px;--r-lg:20px;--r-xl:28px;
+ --sh:0 4px 18px #15312e1c,0 1px 4px #101a1d14;
+ --head:74px;
+ --page-w:1240px;--gutter:max(4vw,20px);
+ color:var(--ink);background:var(--page);font:16px/1.5 "DM Sans",system-ui,sans-serif;scroll-behavior:smooth
+}
 body{margin:0}
-footer{padding:24px max(4vw,16px);background:var(--ink);color:#eef8f5;font-size:.88rem}
-footer a{color:#e0fff3}
-.topo{display:flex;align-items:center;gap:24px;background:white;border-bottom:1px solid #d9e4df;padding:15px max(4vw,16px)}
-.marca,.atalho{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;white-space:nowrap}
-.marca{gap:10px;letter-spacing:-.055em;font-size:1.85rem;line-height:1;font-weight:850}
-.topo p{color:#425d60;font-weight:550;font-size:.96rem;margin:0;padding-left:24px;border-left:1px solid #d3dedd}
-.atalho{margin-left:auto;padding:11px 19px;background:var(--teal);border-radius:10px;color:white;font-weight:700}
-.atalho:before{content:'+';margin-right:10px;font-size:1.25rem;line-height:1}
-.atalho[href="/"]:before{content:'←'}
-.atalho:hover,button[type=submit]:hover{background:var(--ink)}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.moderacao.card{margin:40px auto;width:min(850px,92%);padding:28px}
-.moderacao h1{font-size:2rem;margin:0 0 24px}
-.moderacao label{max-width:100%}
-.moderacao button{background:var(--teal);color:white}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-@media(max-width:780px){.topo{flex-wrap:wrap;gap:12px}.topo p{order:3;flex-basis:100%;padding:0;border:0;font-size:.86rem}.atalho{font-size:.83rem;padding:10px 12px}.marca{font-size:1.55rem;gap:7px}.marca img{width:37px;height:37px}}
+main{display:block;margin:0 auto}
 h1{font-size:clamp(2rem,5vw,3.5rem);letter-spacing:-.045em;margin:0;line-height:1.1}
-main{width:min(1460px,100%);margin:auto;padding:24px max(4vw,16px)}
-.filters,.layout{display:grid;gap:12px}
-.filters{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.layout{grid-template-columns:minmax(0,1fr) minmax(250px,320px);align-items:start}
-label{display:grid;gap:5px;font-weight:600}
-input,select,button{font:inherit;padding:9px;border:1px solid #829e99;border-radius:8px;background:white;color:#132b29;min-width:0}
-button{cursor:pointer}
-button:disabled{opacity:.63;cursor:default}
-button[aria-pressed=true],button[type=submit]{background:var(--teal);border-color:var(--teal);color:white}
-.actions,form{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
-.layers{margin:16px 0 10px}
-.card,.mapframe{background:#fff;border:1px solid #c6d9d4;border-radius:12px;overflow:hidden}
-.card{padding:18px}
-.mapframe{position:relative}
-.map{height:clamp(330px,65vh,680px);background:#dceae6}
-.picking .maplibregl-canvas{cursor:crosshair!important}
-.notice{position:absolute;top:12px;left:12px;right:54px;background:white;padding:8px;margin:0;border-radius:8px}
-.legend{margin:0;padding:9px 14px;font-size:.9rem}
-h2{margin:0 0 6px}p{margin:.45em 0}
-strong{font-size:1.75rem}
-article{margin-top:14px;padding-top:12px;border-top:1px solid #d4e2df}
-.report{margin-top:16px}
-footer a{margin-left:12px}
-a{color:#145c51}
-@media(max-width:780px){.layout{grid-template-columns:1fr}.map{height:54vh}}
+h2{margin:0 0 6px}
+p{margin:.45em 0}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-.address{margin-top:12px}.address summary{cursor:pointer}.address form{margin-top:8px}.address li{margin-top:6px}
-.municipal-label{display:grid;gap:1px;padding:8px 12px;border:2px solid #087467;border-radius:8px;background:#fff;color:#103e37;box-shadow:0 2px 9px #162b2a55;white-space:nowrap;pointer-events:none;font:13px/1.3 system-ui,sans-serif}
-.municipal-label span{font-size:18px;font-weight:750}
-.municipal-label small{font-size:11px}
-.official-chart{margin-top:16px}
-.official-chart h3,.official-rate h3{margin:0 0 6px;font-size:1rem}
-.official-chart ul{margin:0;padding:0;list-style:none}
-.official-chart li+li{margin-top:13px}
-.official-chart li p{font-size:.85rem}
-.bar-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.bar-heading strong{font-size:1.3rem}
-.bar-track{height:11px;background:#e3efed;border-radius:4px;overflow:hidden}
-.bar-track div{height:100%;background:#087467;border-radius:4px}
-.official-rate a{font-size:.85rem}
+/* Controles de formulário: mesmos do painel do mapa. */
+label{display:grid;gap:6px;font-size:13px;font-weight:650;min-width:0}
+input,select{font:inherit;font-size:14px;font-weight:550;min-height:44px;min-width:0;width:100%;padding:9px 11px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);color:var(--ink)}
+input:hover,select:hover{border-color:#a9bfbb}
+input:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:-1px;border-color:var(--teal)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+
+/* Botões */
+.botao{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 17px;border-radius:12px;border:1px solid transparent;background:var(--teal);color:#fff;font-weight:700;font-size:15px;line-height:1.2;text-decoration:none;white-space:nowrap;transition:background-color .15s,border-color .15s}
+.botao:hover:not(:disabled){background:var(--ink);text-decoration:none}
+.botao.secundario{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}
+.botao.secundario:hover:not(:disabled){background:var(--surface);border-color:var(--teal)}
+.botao.secundario svg{color:var(--teal)}
+.botao.suave{background:var(--tint);color:var(--teal)}
+.botao.suave:hover:not(:disabled){background:#e2f0eb}
+.botao.ativo{background:var(--tint);color:var(--teal);border-color:var(--teal)}
+.botao.longo{white-space:normal;justify-content:flex-start;text-align:left}
+.botao.pequeno{min-height:36px;padding:7px 12px;font-size:14px;border-radius:var(--r)}
+
+/* Cabeçalho */
+.topo{height:var(--head);display:flex;align-items:center;gap:30px;padding:0 32px;background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:3}
+.marca{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;white-space:nowrap;letter-spacing:-.055em;line-height:1;font-weight:850;font-size:23px}
+.topo nav,.topo nav a,.topo .help{display:flex;align-items:center}
+.topo nav{height:100%;gap:30px;margin-left:36px}
+.topo nav a,.topo .help{color:var(--muted);text-decoration:none;gap:9px;font-weight:650;font-size:14px}
+.topo nav a{height:100%;border-bottom:3px solid transparent;padding:3px 4px 0}
+.topo nav a[aria-current],.topo nav a:hover,.topo .help:hover,.topo .help[aria-current]{color:var(--teal);border-color:var(--teal)}
+.topo .help{margin-left:auto}
+.topo .botao{font-size:14px;padding:12px 17px;border-radius:var(--r)}
+
+/* Blocos de texto */
+.eyebrow{display:flex;align-items:center;gap:7px;color:var(--teal);font-size:12px;font-weight:800;letter-spacing:.085em;text-transform:uppercase}
+.lead{font-size:clamp(1.05rem,1.4vw,1.2rem);line-height:1.55;color:var(--muted);max-width:46ch;margin:0 0 28px}
+.hint{font-size:14px;color:var(--muted);line-height:1.55}
+.between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chip{font-size:12px;font-weight:750;border-radius:var(--r-sm);background:var(--track);color:#496067;padding:4px 9px;white-space:nowrap}
+.callout{display:flex;gap:11px;background:var(--tint);border-radius:var(--r-md);padding:16px;margin:22px 0;font-size:14px}
+.callout>svg{flex:none;color:var(--teal);margin-top:2px}
+.callout p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.55}
+.cartao{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px}
+.metric{background:#f5f7f6;border-left:5px solid var(--cor,var(--teal));border-radius:12px;padding:18px;margin:20px 0}
+.metric small{display:block;font-size:13px;font-weight:650;color:var(--muted)}
+.metric strong{display:block;font-size:32px;font-weight:800;letter-spacing:-.05em;line-height:1.15;font-variant-numeric:tabular-nums}
+.sources{margin:22px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.65}
+.sources a{color:inherit;text-decoration:none}.sources a:hover{text-decoration:underline}
+.link{display:flex;align-items:center;gap:9px;color:var(--teal);font-weight:650;font-size:13px;text-decoration:none}
+
+/* Barras por faixa (página inicial e Dados) */
+.barras{list-style:none;margin:0;padding:0}
+.barras a,.barras button{display:grid;grid-template-columns:84px minmax(0,1fr) 86px;align-items:center;gap:14px;width:calc(100% + 20px);padding:7px 10px;margin:0 -10px;border-radius:var(--r);color:var(--ink);font-size:14px;text-align:left;text-decoration:none}
+.barras a:hover,.barras button:hover{background:var(--hover);text-decoration:none}
+.trilho{background:var(--track);border-radius:6px}
+.trilho i{display:block;height:20px;border-radius:5px}
+.rotulo{font-weight:700;font-variant-numeric:tabular-nums}
+.total{color:var(--muted);font-weight:600;text-align:right}
+
+/* Ressalva e lista de fontes */
+.ressalva{background:var(--warn);border-left:5px solid var(--gold);border-radius:18px;padding:28px}
+.ressalva h2,.ressalva h3{font-size:1.2rem;letter-spacing:-.035em;margin:0 0 10px}
+.ressalva p{font-size:15px;color:#3d5254;margin:0 0 12px}
+.ressalva a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.fontes{margin:20px 0 0}
+.fontes div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.fontes dt{font-size:14px;font-weight:700;color:var(--muted)}
+.fontes dd{margin:0}
+.fontes dd a{color:var(--ink);font-weight:700;text-decoration:none}
+.fontes dd a:hover{text-decoration:underline}
+.fontes dd span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+
+/* Rodapé */
+.rodape{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px 48px;padding:40px calc(max(0px,(100% - var(--page-w))/2) + var(--gutter));background:var(--ink);color:#eef8f5;font-size:14px}
+.rodape .marca{color:#fff;font-size:22px;margin:0}
+.rodape p{color:#b9d3cd;max-width:44ch;margin-top:12px}
+.rodape nav{display:flex;flex-wrap:wrap;align-content:start;gap:10px 22px}
+.rodape a{color:#e0fff3;font-weight:600;text-decoration:none}
+.rodape nav a:hover{text-decoration:underline}
+
+/* Diálogo "Sobre os dados" */
+dialog{color:var(--ink);width:min(520px,92%);border:0;border-radius:var(--r-lg);padding:28px;box-shadow:var(--sh)}
+dialog::backdrop{background:#082f35a1}
+dialog h2{font-size:17px;margin:0;letter-spacing:-.035em}
+dialog h3{font-size:17px;margin:20px 0 6px}
+dialog p{font-size:14px;color:var(--muted);line-height:1.55}
+dialog a{font-size:14px}
+
+@media(max-width:1100px){.topo{padding:0 18px;gap:18px}.topo nav{margin:0;gap:14px}.help span{display:none}}
+@media(max-width:840px){
+ :root{--head:60px}
+ .topo{padding:0 14px;gap:14px}.marca{font-size:21px}.topo .botao{font-size:13px;padding:9px 12px;gap:5px;min-height:0}
+ .topo nav{position:fixed;bottom:0;left:0;right:0;height:calc(62px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--surface);box-shadow:0 -3px 16px #102f3212;border-top:1px solid var(--line);justify-content:space-around;gap:0;margin:0;z-index:5}
+ .topo nav a{font-size:12px;flex-direction:column;justify-content:center;gap:4px;width:33.33%;border:0;border-top:3px solid transparent;padding:0}
+ .rodape{grid-template-columns:1fr;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .fontes div{grid-template-columns:1fr;gap:4px}
+ .barras a,.barras button{grid-template-columns:74px minmax(0,1fr) 74px;gap:10px;font-size:13px}
+}

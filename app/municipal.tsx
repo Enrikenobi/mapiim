@@ -1,7 +1,9 @@
 'use client';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import * as maplibre from 'maplibre-gl';
+import {ChartNoAxesColumn, MapPin, MessagesSquare, Plus} from 'lucide-react';
 import Busca from './busca';
+import {tema} from './cores';
 
 import type { FeatureCollection, Polygon, MultiPolygon } from 'geojson';
 
@@ -76,12 +78,12 @@ export default function Municipal({comunidade,distribuicao}:{comunidade:boolean;
         instance!.addSource('areas',{type:'geojson',data:blank});
         instance!.addSource('cells',{type:'geojson',data:blank});
         instance!.addLayer({id:'areas',type:'fill',source:'areas',paint:{
-          'fill-color':['case',['boolean',['get','covered'],false],'#087467','#657473'],
+          'fill-color':['case',['boolean',['get','covered'],false],tema.teal,'#657473'],
           'fill-opacity':['case',['boolean',['get','covered'],false],0.33,0.015]}});
-        instance!.addLayer({id:'limits',type:'line',source:'areas',paint:{'line-color':'#466461','line-width':1}});
+        instance!.addLayer({id:'limits',type:'line',source:'areas',paint:{'line-color':'#8da5a1','line-width':1}});
         instance!.addLayer({id:'official-border',type:'line',source:'areas',
           filter:['==',['get','covered'],true],
-          paint:{'line-color':'#07554a','line-width':4,'line-dasharray':[1,1.25]}});
+          paint:{'line-color':tema.teal,'line-width':4,'line-dasharray':[1,1.25]}});
         instance!.addLayer({id:'cells',type:'fill',source:'cells',paint:{
           'fill-color':['interpolate',['linear'],['get','total'],5,'#d28426',20,'#9f4915',50,'#672325'],
           'fill-outline-color':'#612d18','fill-opacity':0.62}});
@@ -175,65 +177,81 @@ export default function Municipal({comunidade,distribuicao}:{comunidade:boolean;
   const maximum=Math.max(1,...counts.map(row=>row.valor));
   const community=data.cells.filter(row=>row.municipio===city);
   const matches=areas?.features??[];
-  return <main className="municipal">
-    <div className="eyebrow">{comunidade?'Participação local':'Grande Manaus · Amazonas'}</div>
-    <h1>{comunidade?'Relatos da comunidade':'Dados oficiais'}</h1>
-    <p className="intro">{comunidade?'Roubos e furtos de celulares informados pela comunidade. Os relatos não são somados aos registros oficiais.':'Compare os bairros de Manaus e consulte os dados oficiais de celulares por município.'}</p>
+  const relatos=community.reduce((sum,row)=>sum+row.total,0);
+  return <main className="dados">
+    <header className="paginaTopo">
+      <div className="eyebrow">{comunidade?<><MessagesSquare size={15} aria-hidden/>Participação local</>:<><ChartNoAxesColumn size={15} aria-hidden/>Grande Manaus, AM</>}</div>
+      <h1>{comunidade?'Relatos da comunidade':'Dados oficiais'}</h1>
+      <p className="lead">{comunidade?'Roubos e furtos de celulares contados por quem passou por eles. Os relatos ficam separados dos registros oficiais.':'Quantos bairros de Manaus estão em cada faixa de roubos a pedestres e os indicadores oficiais de celulares de cada município.'}</p>
+      {comunidade&&<a className="botao" href="#relatar"><Plus size={18} aria-hidden/>Enviar relato</a>}
+    </header>
     {distribuicao}
-    <div className="sectionTitle"><h2>{comunidade?'Relatos publicados':'Celulares por município'}</h2>{comunidade&&<a href="#relatar">Enviar relato ↓</a>}</div>
-    <div className="filters">
-        <label>Município<select value={matches.some(f=>f.properties.codarea===city)?city:''} onChange={e=>locate(e.target.value)}>
-          <option value="" disabled>{matches.length?'Selecione':'Nenhum resultado'}</option>
-          {matches.map(f=><option key={f.properties.codarea} value={f.properties.codarea}>{f.properties.nome}</option>)}</select></label>
-        <label>Tipo<select value={tipo} onChange={e=>setTipo(e.target.value)}><option value="todos">Todos</option>
-          {Object.entries(labels).filter(([k])=>!comunidade||k!=='combinado').map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>
-        <label>De<input type="date" value={inicio} onChange={e=>setInicio(e.target.value)}/></label>
-        <label>Até<input type="date" value={fim} onChange={e=>setFim(e.target.value)}/></label>
+    <section className="consulta" aria-labelledby="consulta-titulo">
+      <div className="secaoTopo">
+        <h2 id="consulta-titulo">{comunidade?'Relatos publicados':'Celulares por município'}</h2>
+        <p className="hint">{comunidade?'Só aparecem áreas com pelo menos cinco relatos aprovados no mesmo mês e tipo.':'Totais divulgados pela SSP-AM e pelo Fórum Brasileiro de Segurança Pública. A fonte não informa onde cada ocorrência aconteceu.'}</p>
       </div>
-      <Busca locate={(lon,lat)=>map.current?.flyTo({center:[lon,lat],zoom:16})}/>
-      <div className="layout">
-        <section className="mapframe" aria-label="Mapa interativo">
-          <div ref={container} className={'map'+(choose?' picking':'')} />
-          {(mapStatus||choose)&&<p className="notice" role="status">{choose?'Toque no mapa para marcar um local aproximado.':mapStatus}</p>}
-          <p className="legend">{layer==='oficial'?'Verde e contorno pontilhado indicam cobertura municipal. O rótulo resume o último período disponível. A fonte informa totais do município, sem localização das ocorrências.':'Células em laranja mostram relatos publicados. Tons escuros indicam contagens maiores.'}</p>
-        </section>
-        <aside className="card">
-          <h2>{place}</h2>
-          <p>São exibidos períodos completos dentro das datas selecionadas.</p>
-          {load?<p role="status">{load}</p>:layer==='oficial'?
-            (rows.length?<>
-              {!!counts.length&&<section className="official-chart" aria-label="Gráfico oficial de ocorrências">
-                <h3>Ocorrências registradas</h3>
-                <ul>{counts.map(row=><li key={row.id}>
-                  <div className="bar-heading"><b>{labels[row.tipo]}</b><strong>{number.format(row.valor)}</strong></div>
-                  <div className="bar-track" aria-hidden="true"><div style={{width:(100*row.valor/maximum)+'%'}}/></div>
-                  <p>{date(row.inicio)} a {date(row.fim)} · <a href={row.url}>{row.fonte}</a></p>
-                </li>)}</ul>
-              </section>}
-              {rates.map(row=><article key={row.id} className="official-rate">
-                <h3>Taxa oficial · {row.inicio.slice(0,4)}</h3>
-                <strong>{number.format(row.valor)}</strong>
-                <p>aparelhos subtraídos por 100 mil habitantes</p>
-                <p>{labels[row.tipo]} · {date(row.inicio)} a {date(row.fim)}</p>
-                <a href={row.url}>{row.fonte}</a>
-              </article>)}
-            </>:<p>Sem dado oficial disponível neste recorte.</p>):
-            (cell?<article><p>{labels[cell.tipo]} · {cell.mes.slice(0,7)}</p><strong>{number.format(cell.total)}</strong><p>relatos na célula selecionada</p></article>:
-            community.length?<p><strong>{number.format(community.reduce((sum,row)=>sum+row.total,0))}</strong> relatos publicados no recorte.</p>:
-              <p>Sem agregados comunitários disponíveis neste recorte.</p>)}
+      <div className="consultaCorpo">
+        <aside className="consultaPainel">
+          <div className="filtros">
+            <label className="largo">Município<select value={matches.some(f=>f.properties.codarea===city)?city:''} onChange={e=>locate(e.target.value)}>
+              <option value="" disabled>{matches.length?'Selecione':'Nenhum resultado'}</option>
+              {matches.map(f=><option key={f.properties.codarea} value={f.properties.codarea}>{f.properties.nome}</option>)}</select></label>
+            <label className="largo">Tipo<select value={tipo} onChange={e=>setTipo(e.target.value)}><option value="todos">Todos</option>
+              {Object.entries(labels).filter(([k])=>!comunidade||k!=='combinado').map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>
+            <label>De<input type="date" value={inicio} onChange={e=>setInicio(e.target.value)}/></label>
+            <label>Até<input type="date" value={fim} onChange={e=>setFim(e.target.value)}/></label>
+          </div>
+          <Busca locate={(lon,lat)=>map.current?.flyTo({center:[lon,lat],zoom:16})}/>
+          <div className="resultado" aria-live="polite">
+            <div className="between"><h3>{place}</h3><span className="chip">{comunidade?'Relatos':'Oficial'}</span></div>
+            {load?<p className="hint" role="status">{load}</p>:layer==='oficial'?
+              (rows.length?<>
+                {rates.map(row=><div key={row.id} className="metric">
+                  <small>Taxa oficial · {row.inicio.slice(0,4)}</small>
+                  <strong>{number.format(row.valor)}</strong>
+                  aparelhos subtraídos por 100 mil habitantes
+                  <p className="hint">{labels[row.tipo]} · <a href={row.url}>{row.fonte}</a></p>
+                </div>)}
+                {!!counts.length&&<section aria-label="Ocorrências registradas">
+                  <h4>Ocorrências registradas</h4>
+                  <ul className="ocorrencias">{counts.map(row=><li key={row.id}>
+                    <div className="between"><b>{labels[row.tipo]}</b><strong>{number.format(row.valor)}</strong></div>
+                    <span className="trilho" aria-hidden="true"><i style={{width:(100*row.valor/maximum)+'%'}}/></span>
+                    <small>{date(row.inicio)} a {date(row.fim)} · <a href={row.url}>{row.fonte}</a></small>
+                  </li>)}</ul>
+                </section>}
+              </>:<p className="hint">Sem dado oficial disponível neste recorte.</p>):
+              (cell?<div className="metric comunitario"><small>{labels[cell.tipo]} · {cell.mes.slice(0,7)}</small><strong>{number.format(cell.total)}</strong>relatos na área selecionada</div>:
+              community.length?<div className="metric comunitario"><small>No recorte selecionado</small><strong>{number.format(relatos)}</strong>relatos publicados</div>:
+                <p className="hint">Ainda não há áreas com relatos publicados neste recorte.</p>)}
+            <p className="hint">São considerados os períodos completos dentro das datas escolhidas.</p>
+          </div>
+          <p className="sources">Limites municipais · IBGE<br/>Mapa-base · OpenFreeMap e OpenStreetMap</p>
         </aside>
+        <section className="consultaMapa" aria-label="Mapa interativo">
+          <div ref={container} className={'map'+(choose?' picking':'')} />
+          {(mapStatus||choose)&&<p className="aviso" role="status">{choose?'Toque no mapa para marcar um local aproximado.':mapStatus}</p>}
+          <div className="legenda">{layer==='oficial'
+            ?<><i className="cobertura"/>Municípios com dado oficial. O rótulo resume o último período disponível.</>
+            :<><i className="celulas"/>Áreas com relatos publicados. Tons mais escuros indicam mais relatos.</>}</div>
+        </section>
       </div>
-      {comunidade&&<section id="relatar" className="card report">
-        <h2>Relatar uma ocorrência</h2>
-        <p>Informe o mês, o tipo e uma localização aproximada. A publicação reúne cinco ou mais relatos aprovados por célula, mês e tipo. Para registro policial, procure a Polícia Civil.</p>
-        {data.comunidadeAtiva?<form onSubmit={report}>
-          <label>Tipo<select name="tipo"><option value="roubo">Roubo</option><option value="furto">Furto</option></select></label>
-          <label>Mês da ocorrência<input name="mes" type="month" required max={month.format(new Date())}/></label>
-          <button type="button" onClick={togglePicking} disabled={!ready||sending}>{choose?'Cancelar seleção':point?'Alterar local marcado':'Marcar local no mapa'}</button>
-          <button disabled={sending||choose||!point}>{sending?'Enviando…':'Enviar relato'}</button>
-        </form>:<p>Envio de relatos indisponível no momento.</p>}
-        <p role="status">{msg}</p>
-      </section>}
-    <footer>Limites municipais · IBGE &nbsp; / &nbsp; OpenFreeMap e OpenStreetMap <a href="/moderacao">Moderação</a></footer>
+    </section>
+    {comunidade&&<section id="relatar" className="cartao relato" aria-labelledby="relatar-titulo">
+      <div className="relatoTexto">
+        <h2 id="relatar-titulo">Relatar uma ocorrência</h2>
+        <p className="hint">Sem nome, telefone, IMEI ou endereço. O local é arredondado para uma área aproximada e a equipe revisa cada relato antes de publicar.</p>
+        <p className="hint">O relato não substitui o boletim de ocorrência. Para registrar na polícia, procure a Polícia Civil.</p>
+      </div>
+      {data.comunidadeAtiva?<form onSubmit={report}>
+        <label><span><b>1</b>Tipo</span><select name="tipo"><option value="roubo">Roubo</option><option value="furto">Furto</option></select></label>
+        <label><span><b>2</b>Mês da ocorrência</span><input name="mes" type="month" required max={month.format(new Date())}/></label>
+        <div className="passo"><span><b>3</b>Local aproximado</span>
+          <button type="button" className={'botao '+(choose?'ativo':point?'suave':'secundario')} onClick={togglePicking} disabled={!ready||sending}><MapPin size={18} aria-hidden/>{choose?'Cancelar seleção':point?'Alterar local marcado':'Marcar no mapa'}</button></div>
+        <button className="botao enviar" disabled={sending||choose||!point}>{sending?'Enviando…':'Enviar relato'}</button>
+        <p role="status" className="hint">{msg}</p>
+      </form>:<p className="hint">Envio de relatos indisponível no momento.</p>}
+    </section>}
     </main>;
 }

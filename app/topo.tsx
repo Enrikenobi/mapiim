@@ -18,7 +18,7 @@ export default function Topo({inicio=false}:{inicio?:boolean}){
    <Link key={href} href={href} aria-current={atual===href?'page':undefined}><Icon size={19}/>{nome}</Link>)}</nav>
   <Link className="help" href="/sobre" aria-current={atual==='/sobre'?'page':undefined}><CircleHelp size={19}/><span>Sobre os dados</span></Link>
   {inicio
-   ?<Link className="send" href="/mapa"><MapIcon size={18}/>Abrir o mapa</Link>
-   :<Link className="send" href="/comunidade#relatar"><Plus size={18}/>Enviar relato</Link>}
+   ?<Link className="botao" href="/mapa"><MapIcon size={18}/>Abrir o mapa</Link>
+   :<Link className="botao" href="/comunidade#relatar"><Plus size={18}/>Enviar relato</Link>}
  </header>;
 }
