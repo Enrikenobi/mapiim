@@ -1,243 +1,103 @@
 'use client';
-import { FormEvent, useEffect, useRef, useState } from 'react';
-import * as maplibre from 'maplibre-gl';
-import Busca from './busca';
-import Marca from './marca';
-import type { FeatureCollection, Polygon, MultiPolygon } from 'geojson';
+import {useEffect,useRef,useState} from 'react';
+import {Map as MapIcon, ChartNoAxesColumn, MessagesSquare, CircleHelp, X, ChevronRight, MapPin, ArrowLeft, List, Info, Search, Maximize, Plus} from 'lucide-react';
+import Municipal from './municipal';
+import Mapa from './mapa';
+import type {MultiPolygon} from 'geojson';
 
-type Areas = FeatureCollection<Polygon|MultiPolygon,{codarea:string;nome:string}>;
-type Official = {id:string; municipio:string; tipo:string; inicio:string; fim:string; unidade:string; valor:number; fonte:string; url:string; referencia:string};
-type Cell = {municipio:string; tipo:string; mes:string; total:number; geom:Polygon};
-type Dataset = {oficial:Official[]; cells:Cell[]; comunidadeAtiva:boolean};
-const empty:Dataset={oficial:[],cells:[],comunidadeAtiva:false};
-const labels:Record<string,string>={roubo:'Roubo',furto:'Furto',combinado:'Roubo e furto (indicador combinado)'};
-const number=new Intl.NumberFormat('pt-BR');
-const month=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Manaus',year:'numeric',month:'2-digit'});
-const date=(value:string)=>value.split('-').reverse().join('/');
-const areasURL='/municipios.json';
-const manaus='1302603';
-const manausLabel: [number,number]=[-60.025,-3.10];
-const overview: [number,number]=[-60.025,-2.99];
+export type Bairro={id:string;nome:string;sigla:string;faixa:number;geom:MultiPolygon;centro:[number,number];fonte:string;importado:string};
+import {colors} from './cores';
+const ranges=['9–62','63–140','141–271','272–445','446–643','644–1.119'];
+const ibge='https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/censo_2022/bairros/shp/UF/';
+const norm=(s:string)=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
+const tabs=['Mapa','Indicadores','Comunidade'];
+const icons=[MapIcon,ChartNoAxesColumn,MessagesSquare];
 
-export default function Home() {
-  const container=useRef<HTMLDivElement>(null);
-  const map=useRef<maplibre.Map|null>(null);
-  const mark=useRef<maplibre.Marker|null>(null);
-  const picking=useRef(false);
-  const [ready,setReady]=useState(false);
-  const [areas,setAreas]=useState<Areas>();
-  const [data,setData]=useState(empty);
-  const [tipo,setTipo]=useState('todos');
-  const [inicio,setInicio]=useState('');
-  const [fim,setFim]=useState('');
-  const [layer,setLayer]=useState('oficial');
-  const [city,setCity]=useState('1302603');
-  const [search,setSearch]=useState('');
-  const [load,setLoad]=useState('Carregando indicadores…');
-  const [mapStatus,setMapStatus]=useState('Carregando mapa…');
-  const [sending,setSending]=useState(false);
-  const [choose,setChoose]=useState(false);
-  const [point,setPoint]=useState<{lon:number;lat:number}>();
-  const [msg,setMsg]=useState('');
-  const [cell,setCell]=useState<{tipo:string;mes:string;total:number}>();
-
-  useEffect(()=>{
-    const ctrl=new AbortController();
-    fetch(areasURL,{signal:ctrl.signal}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(setAreas)
-      .catch(()=>{if(!ctrl.signal.aborted)setMapStatus('Limites municipais indisponíveis.');});
-    return ()=>ctrl.abort();
-  },[]);
-
-  useEffect(()=>{
-    const ctrl=new AbortController();
-    const params=new URLSearchParams({tipo});
-    if(inicio) params.set('inicio',inicio);
-    if(fim) params.set('fim',fim);
-    setLoad('Carregando indicadores…'); setData(empty); setCell(undefined);
-    fetch('/api/mapa?'+params,{signal:ctrl.signal}).then(async r=>{
-      const result=await r.json();
-      if(!r.ok)throw Error(result.erro);
-      setData(result);setLoad('');
-    }).catch(error=>{if(!ctrl.signal.aborted)setLoad(error.message || 'Dados indisponíveis.');});
-    return ()=>ctrl.abort();
-  },[tipo,inicio,fim]);
-
-  useEffect(()=>{
-    let instance:maplibre.Map|undefined;
-    try {
-      maplibre.setWorkerUrl('/maplibre-worker.mjs');
-      instance=new maplibre.Map({container:container.current!,style:'https://tiles.openfreemap.org/styles/liberty',
-        center:overview,zoom:9.1,cooperativeGestures:true, attributionControl:{compact:true}});
-      map.current=instance;
-      instance.addControl(new maplibre.NavigationControl({showCompass:false}));
-      instance.on('error',()=>setMapStatus('Parte do mapa-base não pôde ser carregada.'));
-      instance.on('load',()=>{
-        const blank:FeatureCollection={type:'FeatureCollection',features:[]};
-        instance!.addSource('areas',{type:'geojson',data:blank});
-        instance!.addSource('cells',{type:'geojson',data:blank});
-        instance!.addLayer({id:'areas',type:'fill',source:'areas',paint:{
-          'fill-color':['case',['boolean',['get','covered'],false],'#087467','#657473'],
-          'fill-opacity':['case',['boolean',['get','covered'],false],0.33,0.015]}});
-        instance!.addLayer({id:'limits',type:'line',source:'areas',paint:{'line-color':'#466461','line-width':1}});
-        instance!.addLayer({id:'official-border',type:'line',source:'areas',
-          filter:['==',['get','covered'],true],
-          paint:{'line-color':'#07554a','line-width':4,'line-dasharray':[1,1.25]}});
-        instance!.addLayer({id:'cells',type:'fill',source:'cells',paint:{
-          'fill-color':['interpolate',['linear'],['get','total'],5,'#d28426',20,'#9f4915',50,'#672325'],
-          'fill-outline-color':'#612d18','fill-opacity':0.62}});
-        setMapStatus('');setReady(true);
-      });
-      instance.on('click',e=>{
-        if(picking.current){
-          const lon=Number(e.lngLat.lng.toFixed(3)),lat=Number(e.lngLat.lat.toFixed(3));
-          mark.current?.remove();
-          mark.current=new maplibre.Marker({color:'#a45517'}).setLngLat([lon,lat]).addTo(instance!);
-          setPoint({lon,lat});picking.current=false;setChoose(false);setMsg('');
-          return;
-        }
-        if(!instance!.getLayer('areas'))return;
-        const feature=instance!.queryRenderedFeatures(e.point,{layers:['areas','cells']})[0];
-        if(feature?.layer.id==='cells'){
-          const p=feature.properties;
-          setCity(p.municipio);setCell({tipo:p.tipo,mes:p.mes,total:p.total});
-        } else if(feature){setCity(feature.properties.codarea);setCell(undefined);}
-      });
-    } catch { setMapStatus('Mapa indisponível neste navegador. Use a busca por município e consulte os indicadores.'); }
-    return ()=>{instance?.remove();map.current=null;setReady(false);};
-  },[]);
-
-  useEffect(()=>{
-    if(!ready || !areas)return;
-    const official=new Set(layer==='oficial'?data.oficial.map(row=>row.municipio):[]);
-    (map.current?.getSource('areas') as maplibre.GeoJSONSource).setData({...areas,features:areas.features.map(f=>
-      ({...f,properties:{...f.properties,covered:official.has(f.properties.codarea)}}))});
-    (map.current?.getSource('cells') as maplibre.GeoJSONSource).setData({type:'FeatureCollection',
-      features:layer==='comunidade'?data.cells.map(({geom,...properties})=>({type:'Feature',geometry:geom,properties})):[]});
-  },[areas,data,layer,ready]);
-
-  useEffect(()=>{
-    if(!ready || !map.current || layer!=='oficial')return;
-    const indicator=data.oficial
-      .filter(row=>row.municipio===manaus)
-      .sort((a,b)=>b.fim.localeCompare(a.fim))[0];
-    if(!indicator)return;
-    const label=document.createElement('div');
-    label.className='municipal-label';
-    label.setAttribute('role','group');
-    label.setAttribute('aria-label','Indicador municipal de Manaus');
-    const title=document.createElement('b');
-    title.textContent='Manaus · total municipal';
-    const value=document.createElement('span');
-    value.textContent=indicator.unidade==='taxa'
-      ? number.format(indicator.valor)+' por 100 mil hab.'
-      : number.format(indicator.valor)+' · '+labels[indicator.tipo].toLowerCase();
-    const period=document.createElement('small');
-    period.textContent=date(indicator.inicio)+' a '+date(indicator.fim);
-    label.append(title,value,period);
-    const marker=new maplibre.Marker({element:label,anchor:'center'}).setLngLat(manausLabel).addTo(map.current);
-    return ()=>{marker.remove();};
-  },[data,layer,ready]);
-
-  function locate(id:string){
-    const feature=areas?.features.find(f=>f.properties.codarea===id);
-    if(!feature)return;
-    setCity(id);setCell(undefined);
-    if(id==='1302603'){map.current?.flyTo({center:[-60.025,-3.10],zoom:11});return;}
-    const bounds=new maplibre.LngLatBounds();
-    const polygons=feature.geometry.type==='Polygon'?[feature.geometry.coordinates]:feature.geometry.coordinates;
-    for(const polygon of polygons)for(const [lon,lat] of polygon[0])bounds.extend([lon,lat]);
-    map.current?.fitBounds(bounds,{padding:32,maxZoom:13});
-  }
-  function togglePicking(){
-    picking.current=!picking.current;setChoose(picking.current);setMsg('');
-    if(picking.current) container.current?.scrollIntoView({block:'nearest'});
-  }
-  async function report(event:FormEvent<HTMLFormElement>){
-    event.preventDefault();
-    const form=event.currentTarget;
-    const fields=new FormData(form);
-    if(!point){setMsg('Marque uma região aproximada no mapa.');return;}
-    setSending(true);setMsg('');
-    try{
-      const r=await fetch('/api/relatos',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({tipo:fields.get('tipo'),mes:fields.get('mes'),...point})});
-      const result=await r.json();
-      if(!r.ok)throw Error(result.erro);
-      setMsg('Relato recebido para moderação.'); mark.current?.remove();setPoint(undefined);form.reset();
-    }catch(error){setMsg(error instanceof Error?error.message:'Envio temporariamente indisponível.');}
-    finally{setSending(false);}
-  }
-  const place=areas?.features.find(f=>f.properties.codarea===city)?.properties.nome ?? 'Manaus';
-  const rows=data.oficial.filter(row=>row.municipio===city);
-  const counts=rows.filter(row=>row.unidade==='ocorrencias').sort((a,b)=>a.inicio.localeCompare(b.inicio));
-  const rates=rows.filter(row=>row.unidade==='taxa');
-  const maximum=Math.max(1,...counts.map(row=>row.valor));
-  const community=data.cells.filter(row=>row.municipio===city);
-  const normalize=(s:string)=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
-  const matches=areas?.features.filter(f=>normalize(f.properties.nome).includes(normalize(search))) ?? [];
-
-  return <>
-    <Marca/>
-    <main>
-      <h1 className="sr-only">Mapiim · Mapa de ocorrências da Grande Manaus</h1>
-      <div className="filters">
-        <label>Buscar município<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Ex. Iranduba"/></label>
-        <label>Município<select value={matches.some(f=>f.properties.codarea===city)?city:''} onChange={e=>locate(e.target.value)}>
-          <option value="" disabled>{matches.length?'Selecione':'Nenhum resultado'}</option>
-          {matches.map(f=><option key={f.properties.codarea} value={f.properties.codarea}>{f.properties.nome}</option>)}</select></label>
-        <label>Tipo<select value={tipo} onChange={e=>setTipo(e.target.value)}><option value="todos">Todos</option>
-          {Object.entries(labels).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>
-        <label>De<input type="date" value={inicio} onChange={e=>setInicio(e.target.value)}/></label>
-        <label>Até<input type="date" value={fim} onChange={e=>setFim(e.target.value)}/></label>
-      </div>
-      <Busca locate={(lon,lat)=>map.current?.flyTo({center:[lon,lat],zoom:16})}/><div className="actions layers" aria-label="Camada do mapa">
-        <button aria-pressed={layer==='oficial'} onClick={()=>{setLayer('oficial');setCell(undefined);}}>Dados oficiais</button>
-        <button aria-pressed={layer==='comunidade'} onClick={()=>setLayer('comunidade')}>Relatos da comunidade</button>
-      </div>
-      <div className="layout">
-        <section className="mapframe" aria-label="Mapa interativo">
-          <div ref={container} className={'map'+(choose?' picking':'')} />
-          {(mapStatus||choose)&&<p className="notice" role="status">{choose?'Toque no mapa para marcar um local aproximado.':mapStatus}</p>}
-          <p className="legend">{layer==='oficial'?'Verde e contorno pontilhado indicam cobertura municipal. O rótulo resume o último período disponível. A fonte informa totais do município, sem localização das ocorrências.':'Células em laranja mostram relatos publicados. Tons escuros indicam contagens maiores.'}</p>
-        </section>
-        <aside className="card">
-          <h2>{place}</h2>
-          <p>São exibidos períodos completos dentro das datas selecionadas.</p>
-          {load?<p role="status">{load}</p>:layer==='oficial'?
-            (rows.length?<>
-              {!!counts.length&&<section className="official-chart" aria-label="Gráfico oficial de ocorrências">
-                <h3>Ocorrências registradas</h3>
-                <ul>{counts.map(row=><li key={row.id}>
-                  <div className="bar-heading"><b>{labels[row.tipo]}</b><strong>{number.format(row.valor)}</strong></div>
-                  <div className="bar-track" aria-hidden="true"><div style={{width:(100*row.valor/maximum)+'%'}}/></div>
-                  <p>{date(row.inicio)} a {date(row.fim)} · <a href={row.url}>{row.fonte}</a></p>
-                </li>)}</ul>
-              </section>}
-              {rates.map(row=><article key={row.id} className="official-rate">
-                <h3>Taxa oficial · {row.inicio.slice(0,4)}</h3>
-                <strong>{number.format(row.valor)}</strong>
-                <p>aparelhos subtraídos por 100 mil habitantes</p>
-                <p>{labels[row.tipo]} · {date(row.inicio)} a {date(row.fim)}</p>
-                <a href={row.url}>{row.fonte}</a>
-              </article>)}
-            </>:<p>Sem dado oficial disponível neste recorte.</p>):
-            (cell?<article><p>{labels[cell.tipo]} · {cell.mes.slice(0,7)}</p><strong>{number.format(cell.total)}</strong><p>relatos na célula selecionada</p></article>:
-            community.length?<p><strong>{number.format(community.reduce((sum,row)=>sum+row.total,0))}</strong> relatos publicados no recorte.</p>:
-              <p>Sem agregados comunitários disponíveis neste recorte.</p>)}
-        </aside>
-      </div>
-      <section id="relatar" className="card report">
-        <h2>Relatar uma ocorrência</h2>
-        <p>Informe o mês, o tipo e uma localização aproximada. A publicação reúne cinco ou mais relatos aprovados por célula, mês e tipo. Para registro policial, procure a Polícia Civil.</p>
-        {data.comunidadeAtiva?<form onSubmit={report}>
-          <label>Tipo<select name="tipo"><option value="roubo">Roubo</option><option value="furto">Furto</option></select></label>
-          <label>Mês da ocorrência<input name="mes" type="month" required max={month.format(new Date())}/></label>
-          <button type="button" onClick={togglePicking} disabled={!ready||sending}>{choose?'Cancelar seleção':point?'Alterar local marcado':'Marcar local no mapa'}</button>
-          <button disabled={sending||choose||!point}>{sending?'Enviando…':'Enviar relato'}</button>
-        </form>:<p>Envio de relatos indisponível no momento.</p>}
-        <p role="status">{msg}</p>
-      </section>
-    </main>
-    <footer>Limites municipais: IBGE · Mapa-base: OpenFreeMap e OpenStreetMap <a href="/moderacao">Moderação</a></footer>
-  </>;
+export default function Home(){
+ const [tab,setTab]=useState(0),[rows,setRows]=useState<Bairro[]>([]),[error,setError]=useState(false);
+ const [selected,select]=useState<Bairro>(),[group,filter]=useState(-1),[list,setList]=useState(false);
+ const [query,search]=useState(''),[reset,center]=useState(0),[show,setShow]=useState(false);
+ const about=useRef<HTMLDialogElement>(null);
+ const panel=useRef<HTMLElement>(null);
+ const choose=(b:Bairro)=>{select(b);filter(-1);setList(false);search('');setShow(false);panel.current?.scrollTo(0,0);window.scrollTo(0,0)};
+ function clear(k=-1){filter(k);select(undefined);setList(false);search('');setShow(false);center(x=>x+1);panel.current?.scrollTo(0,0)}
+ function go(i:number,k=-1,report=false){
+   clear(k);setTab(i);window.scrollTo(0,0);
+   if(report)requestAnimationFrame(()=>document.getElementById('relatar')?.scrollIntoView({block:'center'}));
+ }
+ useEffect(()=>{
+   const c=new AbortController();
+   fetch('/api/bairros',{signal:c.signal}).then(async r=>{
+    if(!r.ok)throw Error();
+    const d=await r.json();if(d.bairros.length!==63)throw Error();
+    setRows(d.bairros.sort((a:Bairro,b:Bairro)=>a.nome.localeCompare(b.nome,'pt-BR')));
+   }).catch(()=>{if(!c.signal.aborted)setError(true)});
+   return ()=>c.abort();
+ },[]);
+ const k=selected?.faixa??(group<0?5:group);
+ const same=rows.filter(b=>b.faixa===k&&b.id!==selected?.id);
+ const found=rows.filter(b=>norm(b.nome).includes(norm(query)));
+ const loading=error?<p role="alert">Não foi possível carregar os bairros. <button onClick={()=>location.reload()}>Tentar novamente</button></p>:<p role="status">Carregando bairros…</p>;
+ const item=(b:Bairro)=><button className="item" key={b.id} onClick={()=>choose(b)}>
+  <i style={{background:colors[b.faixa]}}/>{b.nome}<ChevronRight size={17}/></button>;
+ const info=<div className="sources">
+  <a href={rows[0]?.fonte} target="_blank" rel="noreferrer">Fonte · SSP-AM · Anuário 2026, mapa 4</a><br/>
+  <a href={ibge} target="_blank" rel="noreferrer">Limites · IBGE, Censo 2022</a> · Leitura preliminar
+  <button className="link" onClick={()=>about.current?.showModal()}><Info size={16}/>Como interpretar os dados</button></div>;
+ const chart=<section className="card chart"><div className="between"><h2>Roubo a transeunte em Manaus</h2><span className="chip">2025</span></div>
+  <p>Quantos bairros estão em cada faixa de ocorrências?</p>
+  {rows.length?ranges.map((label,i)=>{
+    const n=rows.filter(b=>b.faixa===i).length;
+    return <button key={i} className="rangeBar" onClick={()=>go(0,i)}><span>{label}</span><span><i style={{background:colors[i],width:n/21*100+'%'}}/></span><b>{n}</b></button>
+  }):loading}
+  <p className="hint">Toque em uma barra para abrir os bairros no mapa.</p>{info}</section>;
+ return <>
+ <header className="topo">
+   <a href="/" className="marca" onClick={e=>{e.preventDefault();go(0)}}><img src="/icon.svg" width="40" height="40" alt=""/>Mapiim</a>
+   <nav>{tabs.map((name,i)=>{const Icon=icons[i];return <button key={name} aria-current={i===tab?'page':undefined} onClick={()=>go(i)}><Icon size={19}/>{name}</button>})}</nav>
+   <button className="help" aria-label="Sobre os dados" onClick={()=>about.current?.showModal()}><CircleHelp size={19}/><span>Sobre os dados</span></button>
+   <button className="send" onClick={()=>go(2,-1,true)}><Plus size={18}/>Enviar relato</button>
+ </header>
+ {tab===0?<main className="explorer">
+  <aside className="panel" ref={panel}>
+   {selected&&<button className="link back" onClick={()=>clear()}><ArrowLeft size={17}/>Todos os bairros</button>}
+   <div className="eyebrow"><MapPin size={15}/> Manaus, AM</div>
+   <h1>{selected?.nome||'Assaltos por bairro'}</h1>
+   {selected?<><div className="metric" style={{borderColor:colors[k]}}><small>Roubo a transeunte · 2025</small>
+    <strong>{ranges[k]}</strong>registros no bairro</div>
+    <p className="hint">A SSP-AM publicou um intervalo para o bairro inteiro. Uma rua dentro dele pode ter outra realidade.</p>
+    <button className="link" onClick={()=>clear(k)}>Comparar bairros na mesma faixa <ChevronRight size={15}/></button></>:
+    <div className="criteria"><label>Ocorrência<select aria-label="Ocorrência" value="transeunte" onChange={e=>go(Number(e.target.value))}><option value="transeunte">Roubo a transeunte</option><option value="1">Celulares · municípios</option><option value="2">Relatos de celulares</option></select></label>
+    <label>Período<span>2025</span></label></div>}
+   {!rows.length?loading:<>
+    {!selected&&<div className="callout"><Info size={18}/><div><b>{same.length} bairros {group<0?'na maior faixa':'na faixa selecionada'}</b>
+      <p>Cada bairro em destaque teve de {ranges[k].replace('–',' a ')} registros no ano.</p></div></div>}
+    <div className="between"><h2>{selected?'Na mesma faixa':list?'Todos os bairros':group<0?'Bairros em destaque':'Bairros na faixa'}</h2>{!list&&<span className="chip">{ranges[k]}</span>}</div>
+    <div className="names">{(list?rows:same).map(item)}</div>
+    {group>=0||list||selected?<button className="outline" onClick={()=>clear()}>Voltar à visão geral</button>:<button className="outline" onClick={()=>{setList(true);panel.current?.scrollTo({top:225,behavior:'smooth'})}}><List size={18}/>Ver os 63 bairros</button>}
+   </>}
+   {info}
+  </aside>
+  <section className="stage" aria-label="Mapa de bairros">
+   <Mapa rows={rows} active={selected} pick={choose} group={group} reset={reset}/>
+   <div className="finder"><form onSubmit={e=>{e.preventDefault();if(found.length&&query.trim())choose(found[0])}}><Search size={20}/>
+    <input aria-label="Buscar bairro em Manaus" placeholder="Buscar bairro em Manaus" value={query} onChange={e=>{search(e.target.value);setShow(true)}} onFocus={()=>setShow(true)} onKeyDown={e=>{if(e.key==='Escape')setShow(false)}}/>
+    {query&&<button type="button" aria-label="Limpar busca" onClick={()=>{search('');setShow(false)}}><X size={17}/></button>}</form>
+    {show&&query.trim()&&<div className="suggestions">{found.length?found.map(item):<p>Nenhum bairro encontrado.</p>}</div>}
+   </div>
+   <button className="fit" aria-label="Ver Manaus inteira" onClick={()=>clear()}><Maximize size={19}/></button>
+   <div className="key"><div className="between"><b>Registros por bairro</b><span>2025 · SSP-AM</span></div>
+    <div className="ramp">{ranges.map((r,i)=><button key={r} aria-label={'Faixa '+r} aria-pressed={group===i} onClick={()=>clear(i===group?-1:i)}><i style={{background:colors[i]}}/>{r}</button>)}</div></div>
+  </section>
+ </main>:<Municipal key={tab} comunidade={tab===2} distribuicao={tab===1?chart:null}/>}
+ <dialog ref={about} aria-label="Sobre os dados">
+  <div className="between"><h2>Sobre os dados</h2><button aria-label="Fechar" onClick={()=>about.current?.close()}><X/></button></div>
+  <h3>Os números são intervalos</h3><p>O mapa 4 do Anuário 2026 da SSP-AM mostra seis faixas anuais de roubo a transeunte em 2025. A equipe associou as cores e siglas do mapa aos 63 bairros do IBGE. Essa leitura é preliminar e pode receber correções.</p>
+  <p>A cor representa o total registrado no bairro. Ela não mede o risco individual, a circulação de pessoas ou o número de roubos em uma rua.</p>
+  <h3>Outras camadas</h3><p>Indicadores traz dados municipais de celulares. Comunidade reúne relatos voluntários em áreas aproximadas, após moderação. Ausência de dados não significa ausência de ocorrências.</p>
+  {rows[0]&&<p><a href={rows[0].fonte} target="_blank" rel="noreferrer">Consultar o mapa original da SSP-AM</a> · <a href={ibge}>Malha do IBGE</a></p>}
+  {rows[0]&&<p>Importação da malha e faixas em {new Date(rows[0].importado).toLocaleDateString('pt-BR',{timeZone:'America/Manaus'})}.</p>}
+  <a href="https://github.com/Enrikenobi/mapiim">Código e metodologia no GitHub</a>
+ </dialog>
+ </>;
 }

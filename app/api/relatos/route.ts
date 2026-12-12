@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { limite } from '../../../lib/limites';
 import { db } from '../../../lib/db';
 
 const schema = z.object({
@@ -8,6 +9,8 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   if (!db) return Response.json({ erro: 'Envio indisponível.' }, {status:503});
+  const bloqueio=await limite(request,'relatos');
+  if(bloqueio)return bloqueio;
   if (request.headers.get('content-type') !== 'application/json' ||
       Number(request.headers.get('content-length') ?? 0) > 1024) return new Response(null,{status:415});
   const data = schema.safeParse(await request.json().catch(()=>null));

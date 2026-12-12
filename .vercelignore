@@ -1,0 +1,7 @@
+.env*
+.banco-local
+.git
+node_modules
+.next
+*.tsbuildinfo
+public/maplibre-worker.mjs

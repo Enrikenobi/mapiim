@@ -2,7 +2,7 @@
 
 <img src="app/icon.svg" width="80" alt="Símbolo do Mapiim">
 
-Mapa de roubos e furtos de celulares na Grande Manaus. O nome combina **mapa** e **japiim**. O símbolo reúne o pássaro e um marcador de localização. A fonte DM Sans é distribuída sob a [SIL Open Font License](public/dm-sans-OFL.txt).
+Mapa de roubos a transeuntes em Manaus e indicadores de roubos e furtos de celulares na Grande Manaus. O nome combina **mapa** e **japiim**. O símbolo reúne o pássaro e um marcador de localização. A fonte DM Sans é distribuída sob a [SIL Open Font License](public/dm-sans-OFL.txt).
 
 Projeto cívico sem fins lucrativos em português brasileiro. O mapa usa MapLibre e OpenFreeMap com dados OpenStreetMap. A busca de ruas consulta Photon ao enviar a pesquisa. Os dados oficiais e comunitários ficam em camadas distintas.
 
@@ -46,6 +46,16 @@ npm start -- --hostname 127.0.0.1 --port 3031
 
 Abra http://127.0.0.1:3031. Edite `.env.local` para definir uma senha aleatória de pelo menos 24 caracteres para `MODERATOR_PASSWORD`. Se alterou o arquivo com o servidor rodando, reinicie o servidor. Entre em `/moderacao` com o usuário e a senha configurados. Sem `DATABASE_URL`, a API exibe apenas os dados oficiais do arquivo de referência e o formulário fica indisponível.
 
+## Mapa por bairro
+
+O [Anuário de Segurança Pública 2026 da SSP-AM, mapa 4, página 60](https://www.ssp.am.gov.br/wp-content/uploads/2026/03/Anuario_do_Amazonas_de_Seguranca_Publica_2026-1.pdf#page=60) agrupa roubos a transeuntes de 2025 em seis faixas. A aplicação mostra uma transcrição preliminar dessa classificação nos 63 bairros da [malha do IBGE, Censo 2022](https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/censo_2022/bairros/shp/UF/AM_bairros_CD2022.zip).
+
+O ponto usado para posicionar o nome do bairro é calculado pelo PostGIS dentro do polígono. Ele não localiza um crime. Sem fluxo de pedestres, horários e dados por logradouro, as faixas não permitem estimar o risco individual. As estatísticas municipais de celulares ficam em Indicadores, separadas de roubos a transeuntes e relatos.
+
+Para reproduzir a transcrição, salve o PDF como `anual.pdf` e o ZIP do IBGE como `am.zip` fora do repositório. Em Python 3.11 ou superior com PyMuPDF 1.27, execute `python scripts/bairros.py caminho/anual.pdf caminho/am.zip`. O script confere os hashes SHA-256, associa a posição das siglas aos polígonos coloridos e aplica uma correspondência manual entre siglas e códigos do IBGE. Uma nova edição exige revisar a página, os intervalos, o dicionário e a associação espacial. Revise o diff de `data/bairros.json` antes de importar. A distribuição esperada em ordem crescente é de 15, 21, 10, 9, 4 e 4 bairros.
+
+No banco existente, rode `npm run db:bairros` para aplicar a segunda migração e importar o arquivo em uma transação. Esse passo já faz parte de `npm run db:init` em bancos novos. Rode `npm run db:verify` para conferir as geometrias válidas, os totais e as permissões.
+
 ## Fontes e atualização
 
 - [SSP-AM, junho de 2026](https://www.ssp.am.gov.br/forcas-de-seguranca-registram-em-junho-menor-numero-de-roubos-de-celulares-dos-ultimos-seis-anos/) — 698 ocorrências de roubo em Manaus.
@@ -69,7 +79,15 @@ A moderação registra uma decisão por envio. Use a fila para descartar testes 
 3. Configure limite de corpo e de frequência no proxy para as rotas de relatos e moderação, especialmente tentativas com credenciais inválidas. O acesso inicial da equipe usa senha compartilhada. Defina responsáveis pela revisão, retenção de registros privados e tratamento de abusos. A busca de ruas consulta Photon diretamente no navegador. Use `NEXT_PUBLIC_PHOTON_URL` no build para configurar uma instância própria com CORS para o domínio do site.
 4. Após confirmar os fluxos no novo domínio, divulgue o endereço. Para outra região, substitua a malha, a tabela de nomes do script, as coordenadas iniciais, limites de busca e validação espacial e o manifesto de fontes.
 
+## GitHub e Vercel
+
+O repositório [Enrikenobi/mapiim](https://github.com/Enrikenobi/mapiim) usa a branch `main` para produção. A validação do GitHub Actions executa instalação, conferência do manifesto e build, sem credenciais de banco. Para implantar uma cópia, importe seu repositório como projeto Next.js na Vercel. Configure somente `DATABASE_URL` do papel restrito, `MODERATOR_USERNAME` e `MODERATOR_PASSWORD` como segredos de produção. Reserve a conexão administrativa para migrações fora do site. O arquivo `vercel.json` seleciona São Paulo. Use um banco isolado para previews.
+
+Na Vercel, o sistema limita envios a oito por janela de dez minutos e falhas de autenticação a vinte. A chave é um HMAC temporário por rota e endereço fornecido pela infraestrutura. A tabela de limites não grava IP em claro e remove entradas vencidas na próxima verificação. Em outros provedores configure limites no proxy.
+
 ## API
+
+- `GET /api/bairros` retorna as geometrias dos bairros, pontos para rótulos, ano, sigla, índice de faixa, limites das faixas, fonte e data de importação.
 
 - `GET /api/mapa?tipo=roubo&inicio=2026-06-01&fim=2026-06-30` retorna `oficial`, `cells` e `comunidadeAtiva`. Os tipos aceitos são `todos`, `roubo`, `furto` e `combinado`.
 - `POST /api/relatos` recebe JSON com `tipo`, `mes` (AAAA-MM), `lon` e `lat`. A resposta confirma apenas recebimento.

@@ -1,20 +1,23 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
+import { limite } from '../../../lib/limites';
 import { db } from '../../../lib/db';
 
 const headers = {'Cache-Control':'no-store'};
-function guard(request: Request) {
+async function guard(request: Request) {
   const password = process.env.MODERATOR_PASSWORD;
   if (!db || !password || password.length < 24) return new Response(null,{status:503,headers});
   const credentials = (process.env.MODERATOR_USERNAME || 'moderador') + ':' + password;
   const expected = 'Basic ' + Buffer.from(credentials).toString('base64');
   const hash = (value: string) => createHash('sha256').update(value).digest();
   if (!timingSafeEqual(hash(request.headers.get('authorization') ?? ''),hash(expected))) {
+    const bloqueio=await limite(request,'moderacao');
+    if(bloqueio)return bloqueio;
     return new Response(null,{status:401,headers});
   }
 }
 export async function GET(request: Request) {
-  const denied = guard(request);
+  const denied = await guard(request);
   if (denied) return denied;
   const after = z.string().regex(/^\d{1,18}$/).safeParse(new URL(request.url).searchParams.get('apos') ?? '0');
   if (!after.success) return new Response(null,{status:400,headers});
@@ -24,7 +27,7 @@ export async function GET(request: Request) {
   return Response.json(rows,{headers});
 }
 export async function PATCH(request: Request) {
-  const denied = guard(request);
+  const denied = await guard(request);
   if (denied) return denied;
   if (request.headers.get('content-type') !== 'application/json') return new Response(null,{status:415,headers});
   const decision = z.object({ id:z.string().regex(/^\d{1,18}$/), estado:z.enum(['aprovado','rejeitado']) })

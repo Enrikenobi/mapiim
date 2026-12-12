@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
+import './mapa.css';
 
 export const metadata: Metadata = {
   title: 'Mapiim · Mapa de ocorrências da Grande Manaus',
   applicationName: 'Mapiim',
-  description: 'Dados sobre roubo e furto de celulares na Grande Manaus.'
+  description: 'Compare faixas de roubo a transeunte nos 63 bairros de Manaus, indicadores municipais de celulares e relatos da comunidade.'
 };
 export default function Layout({ children }: {children: React.ReactNode}) {
   return <html lang="pt-BR"><body>{children}</body></html>;

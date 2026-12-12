@@ -11,6 +11,8 @@ try {
     SELECT current_setting('server_version') AS postgres, postgis_lib_version() AS postgis,
       current_user = 'celular_app' AS papel_aplicacao,
       (SELECT count(*) FROM celular.municipios) AS municipios,
+      (SELECT count(*) FROM celular.bairros b JOIN celular.transeunte t ON t.bairro=b.id
+        WHERE ano=2025 AND ST_IsValid(geom)) AS bairros_2025,
       (SELECT count(*) FROM celular.oficial) AS indicadores,
       (SELECT count(*) FROM celular.relatos) AS relatos,
       (SELECT count(*) FROM celular.publicado) AS agregados,

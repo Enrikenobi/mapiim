@@ -12,6 +12,12 @@ const records = z.array(z.object({
   unidade: z.enum(['ocorrencias','taxa']), valor: z.number().nonnegative(),
   fonte: z.string().min(1), url: z.url({protocol:/^https$/}), referencia: z.string().min(1)
 }).strict()).parse(await json(process.argv[3] ?? 'data/oficial.json'));
+const bairros = await json('data/bairros.json');
+if(bairros.length!==63 || new Set(bairros.map(b=>b.id)).size!==63 ||
+   new Set(bairros.map(b=>b.sigla)).size!==63 ||
+   bairros.some(b=>!/^1302603\d{3}$/.test(b.id)||!b.nome||b.geom?.type!=='Polygon') ||
+   [15,21,10,9,4,4].some((n,i)=>bairros.filter(b=>b.faixa===i).length!==n))
+  throw Error('Revisar a malha e as faixas de 2025');
 if (mode === 'check') {
   const keys = new Set();
   const ids = new Set();
@@ -22,7 +28,7 @@ if (mode === 'check') {
     keys.add(key);
     ids.add(r.id);
   }
-  console.log(features.length + ' municípios, ' + records.length + ' registros validados');
+  console.log(features.length + ' municípios, ' + records.length + ' indicadores e 63 bairros validados');
   process.exit(0);
 }
 const connectionString = process.env.DATABASE_URL_ADMIN || process.env.DATABASE_URL;
@@ -32,11 +38,28 @@ await db.connect();
 try {
   await db.query('BEGIN');
   await db.query("SELECT pg_advisory_xact_lock(41302603)");
+  if (['init','bairros'].includes(mode)) {
+    if (mode==='init') await db.query(await read('db/001.sql'));
+    await db.query(await read('db/002.sql'));
+    await db.query(`WITH entrada AS (
+      SELECT * FROM jsonb_to_recordset($1::jsonb) AS r(id text,nome text,sigla text,geom jsonb,faixa integer)
+    ), malha AS (
+      INSERT INTO celular.bairros SELECT id,nome,sigla,
+        ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_GeomFromGeoJSON(geom)),3)) FROM entrada
+      ON CONFLICT(id) DO UPDATE SET nome=excluded.nome,sigla=excluded.sigla,geom=excluded.geom
+      RETURNING id
+    )
+    INSERT INTO celular.transeunte(bairro,ano,faixa,fonte)
+    SELECT id,2025,faixa,$2 FROM entrada JOIN malha USING(id)
+    ON CONFLICT(bairro,ano) DO UPDATE SET faixa=excluded.faixa,fonte=excluded.fonte,importado=now()
+    WHERE (celular.transeunte.faixa,celular.transeunte.fonte) IS DISTINCT FROM (excluded.faixa,excluded.fonte)`,
+    [JSON.stringify(bairros),'https://www.ssp.am.gov.br/wp-content/uploads/2026/03/Anuario_do_Amazonas_de_Seguranca_Publica_2026-1.pdf#page=60']);
+    console.log('Malha e faixas de 63 bairros processadas');
+  }
   if (mode === 'publish') {
     const result = await db.query(await read('db/publish.sql'));
     console.log(result.rowCount + ' agregados publicados');
   } else if (mode === 'import' || mode === 'init') {
-    if (mode === 'init') await db.query(await read('db/001.sql'));
     for (const f of features) await db.query(
       `INSERT INTO celular.municipios VALUES($1,$2,ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_GeomFromGeoJSON($3)),3)))
        ON CONFLICT(id) DO UPDATE SET nome=excluded.nome,geom=excluded.geom`,
@@ -53,7 +76,7 @@ try {
        excluded.valor,excluded.fonte,excluded.url,excluded.referencia)`,
       [r.id,r.municipio,r.tipo,r.inicio,r.fim,r.unidade,r.valor,r.fonte,r.url,r.referencia]);
     console.log(records.length + ' registros processados');
-  } else throw Error('Comando inválido');
+  } else if (mode!=='bairros') throw Error('Comando inválido');
   await db.query('COMMIT');
 } catch(error) {
   await db.query('ROLLBACK');
