@@ -1,0 +1,62 @@
+*{box-sizing:border-box}
+@font-face{font-family:"DM Sans";src:url(/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+:root{--ink:#102f32;--teal:#007460;--gold:#ffd243;color:var(--ink);background:#f5f7f5;font:16px/1.5 "DM Sans",system-ui,sans-serif;scroll-behavior:smooth}
+body{margin:0}
+footer{padding:24px max(4vw,16px);background:var(--ink);color:#eef8f5;font-size:.88rem}
+footer a{color:#e0fff3}
+.topo{display:flex;align-items:center;gap:24px;background:white;border-bottom:1px solid #d9e4df;padding:15px max(4vw,16px)}
+.marca,.atalho{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;white-space:nowrap}
+.marca{gap:10px;letter-spacing:-.055em;font-size:1.85rem;line-height:1;font-weight:850}
+.topo p{color:#425d60;font-weight:550;font-size:.96rem;margin:0;padding-left:24px;border-left:1px solid #d3dedd}
+.atalho{margin-left:auto;padding:11px 19px;background:var(--teal);border-radius:10px;color:white;font-weight:700}
+.atalho:before{content:'+';margin-right:10px;font-size:1.25rem;line-height:1}
+.atalho[href="/"]:before{content:'←'}
+.atalho:hover,button[type=submit]:hover{background:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.moderacao.card{margin:40px auto;width:min(850px,92%);padding:28px}
+.moderacao h1{font-size:2rem;margin:0 0 24px}
+.moderacao label{max-width:100%}
+.moderacao button{background:var(--teal);color:white}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:780px){.topo{flex-wrap:wrap;gap:12px}.topo p{order:3;flex-basis:100%;padding:0;border:0;font-size:.86rem}.atalho{font-size:.83rem;padding:10px 12px}.marca{font-size:1.55rem;gap:7px}.marca img{width:37px;height:37px}}
+h1{font-size:clamp(2rem,5vw,3.5rem);letter-spacing:-.045em;margin:0;line-height:1.1}
+main{width:min(1460px,100%);margin:auto;padding:24px max(4vw,16px)}
+.filters,.layout{display:grid;gap:12px}
+.filters{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.layout{grid-template-columns:minmax(0,1fr) minmax(250px,320px);align-items:start}
+label{display:grid;gap:5px;font-weight:600}
+input,select,button{font:inherit;padding:9px;border:1px solid #829e99;border-radius:8px;background:white;color:#132b29;min-width:0}
+button{cursor:pointer}
+button:disabled{opacity:.63;cursor:default}
+button[aria-pressed=true],button[type=submit]{background:var(--teal);border-color:var(--teal);color:white}
+.actions,form{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+.layers{margin:16px 0 10px}
+.card,.mapframe{background:#fff;border:1px solid #c6d9d4;border-radius:12px;overflow:hidden}
+.card{padding:18px}
+.mapframe{position:relative}
+.map{height:clamp(330px,65vh,680px);background:#dceae6}
+.picking .maplibregl-canvas{cursor:crosshair!important}
+.notice{position:absolute;top:12px;left:12px;right:54px;background:white;padding:8px;margin:0;border-radius:8px}
+.legend{margin:0;padding:9px 14px;font-size:.9rem}
+h2{margin:0 0 6px}p{margin:.45em 0}
+strong{font-size:1.75rem}
+article{margin-top:14px;padding-top:12px;border-top:1px solid #d4e2df}
+.report{margin-top:16px}
+footer a{margin-left:12px}
+a{color:#145c51}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.map{height:54vh}}
+
+.address{margin-top:12px}.address summary{cursor:pointer}.address form{margin-top:8px}.address li{margin-top:6px}
+.municipal-label{display:grid;gap:1px;padding:8px 12px;border:2px solid #087467;border-radius:8px;background:#fff;color:#103e37;box-shadow:0 2px 9px #162b2a55;white-space:nowrap;pointer-events:none;font:13px/1.3 system-ui,sans-serif}
+.municipal-label span{font-size:18px;font-weight:750}
+.municipal-label small{font-size:11px}
+.official-chart{margin-top:16px}
+.official-chart h3,.official-rate h3{margin:0 0 6px;font-size:1rem}
+.official-chart ul{margin:0;padding:0;list-style:none}
+.official-chart li+li{margin-top:13px}
+.official-chart li p{font-size:.85rem}
+.bar-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.bar-heading strong{font-size:1.3rem}
+.bar-track{height:11px;background:#e3efed;border-radius:4px;overflow:hidden}
+.bar-track div{height:100%;background:#087467;border-radius:4px}
+.official-rate a{font-size:.85rem}

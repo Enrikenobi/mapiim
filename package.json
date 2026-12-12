@@ -1,0 +1,41 @@
+{
+  "name": "mapiim",
+  "version": "1.0.0",
+  "description": "Mapa cívico de ocorrências na Grande Manaus",
+  "scripts": {
+    "dev": "node scripts/map-worker.mjs && next dev",
+    "build": "node scripts/map-worker.mjs && next build",
+    "start": "next start",
+    "check": "node scripts/database.mjs check",
+    "db:init": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.admin scripts/database.mjs init",
+    "db:import": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.admin scripts/database.mjs import",
+    "db:publish": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.admin scripts/database.mjs publish",
+    "db:verify": "node --env-file-if-exists=.env.local scripts/verify.mjs",
+    "db:local": "node scripts/local-db.mjs"
+  },
+  "keywords": [],
+  "type": "module",
+  "dependencies": {
+    "maplibre-gl": "^6.22.0",
+    "next": "^16.5.1",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-postgis": "^0.3.3",
+    "@electric-sql/pglite-socket": "^0.3.3",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  }
+}

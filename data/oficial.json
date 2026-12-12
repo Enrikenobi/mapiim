@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ssp-manaus-2026-06",
+    "municipio": "1302603",
+    "tipo": "roubo",
+    "inicio": "2026-06-01",
+    "fim": "2026-06-30",
+    "unidade": "ocorrencias",
+    "valor": 698,
+    "fonte": "SSP-AM / Ciesp",
+    "url": "https://www.ssp.am.gov.br/forcas-de-seguranca-registram-em-junho-menor-numero-de-roubos-de-celulares-dos-ultimos-seis-anos/",
+    "referencia": "Total mensal de ocorrências em Manaus."
+  },
+  {
+    "id": "ssp-manaus-2026-04",
+    "municipio": "1302603",
+    "tipo": "roubo",
+    "inicio": "2026-04-01",
+    "fim": "2026-04-30",
+    "unidade": "ocorrencias",
+    "valor": 856,
+    "fonte": "SSP-AM",
+    "url": "https://www.ssp.am.gov.br/recuperafone-governo-do-amazonas-recupera-mais-de-8-mil-celulares-no-estado/",
+    "referencia": "Total mensal de roubos em Manaus."
+  },
+  {
+    "id": "fbsp-manaus-2025",
+    "municipio": "1302603",
+    "tipo": "combinado",
+    "inicio": "2025-01-01",
+    "fim": "2025-12-31",
+    "unidade": "taxa",
+    "valor": 1107.1,
+    "fonte": "Fórum Brasileiro de Segurança Pública",
+    "url": "https://forumseguranca.org.br/wp-content/uploads/2026/07/anuario-2026.pdf#page=113",
+    "referencia": "Anuário Brasileiro de Segurança Pública 2026, taxa por 100 mil habitantes."
+  }
+]
