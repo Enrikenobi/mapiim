@@ -6,6 +6,7 @@ import Rodape from './rodape';
 import {colors} from './cores';
 import {faixas,fontes} from './fontes';
 import {silhueta} from '../lib/silhueta';
+import {slug} from '../lib/slug';
 
 export const metadata:Metadata={
  title:'Mapiim · Assaltos em Manaus, bairro por bairro',
@@ -32,11 +33,11 @@ export default function Inicio(){
      <input name="busca" aria-label="Nome do bairro" placeholder="Nome do seu bairro" autoComplete="off"/>
      <button>Ver no mapa</button>
     </form>
-    <p className="atalhos"><Link href="/mapa">Abrir o mapa completo</Link><Link href="/sobre">Como lemos os dados</Link></p>
+    <p className="atalhos"><Link href="/mapa">Abrir o mapa completo</Link><Link href="/bairros">Ver os 63 bairros</Link><Link href="/sobre">Como lemos os dados</Link></p>
    </div>
    <figure className="heroMapa">
     <svg viewBox={`0 0 ${s.largura} ${s.altura}`} role="img" aria-labelledby="mapa-legenda">
-     {s.bairros.map(b=><a key={b.id} href={'/mapa?bairro='+b.id} tabIndex={-1} className={'f'+b.faixa}>
+     {s.bairros.map(b=><a key={b.id} href={'/bairros/'+slug(b.nome)} tabIndex={-1} className={'f'+b.faixa}>
       <path d={b.d} fill={colors[b.faixa]}><title>{`${b.nome}: ${faixas[b.faixa].replace('–',' a ')} registros`}</title></path></a>)}
     </svg>
     <figcaption id="mapa-legenda">

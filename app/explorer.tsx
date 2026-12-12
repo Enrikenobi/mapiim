@@ -9,6 +9,7 @@ import type {MultiPolygon} from 'geojson';
 
 export type Bairro={id:string;nome:string;sigla:string;faixa:number;geom:MultiPolygon;centro:[number,number];fonte:string;importado:string};
 import {colors} from './cores';
+import {slug} from '../lib/slug';
 import {faixas as ranges,ibge} from './fontes';
 const norm=(s:string)=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
 const paths=['/mapa','/dados','/comunidade'];
@@ -76,7 +77,8 @@ export default function Explorer(){
    {selected?<><div className="metric" style={{borderColor:colors[k]}}><small>Roubo a transeunte · 2025</small>
     <strong>{ranges[k]}</strong>registros no bairro</div>
     <p className="hint">A SSP-AM publicou um intervalo para o bairro inteiro. Uma rua dentro dele pode ter outra realidade.</p>
-    <button className="link" onClick={()=>clear(k)}>Comparar bairros na mesma faixa <ChevronRight size={15}/></button></>:
+    <button className="link" onClick={()=>clear(k)}>Comparar bairros na mesma faixa <ChevronRight size={15}/></button>
+    <a className="link" href={'/bairros/'+slug(selected.nome)}>Abrir a página do bairro <ChevronRight size={15}/></a></>:
     <div className="criteria"><label>Ocorrência<select aria-label="Ocorrência" value="transeunte" onChange={e=>go(Number(e.target.value))}><option value="transeunte">Roubo a transeunte</option><option value="1">Celulares · municípios</option><option value="2">Relatos de celulares</option></select></label>
     <label>Período<span>2025</span></label></div>}
    {!rows.length?loading:<>
