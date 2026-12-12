@@ -1,0 +1,91 @@
+/* Páginas de bairro e índice: mesmos tokens da página inicial (inicio.css). */
+.bairro,.indiceBairros{width:min(1240px,100%);padding:0 max(4vw,20px) clamp(56px,7vw,96px);color:var(--ink)}
+.bairro a,.indiceBairros a{color:var(--teal);font-weight:700;text-decoration:none}
+.bairro a:hover,.indiceBairros a:hover{text-decoration:underline}
+.bairro h2,.indiceBairros h2{font-size:clamp(1.3rem,2vw,1.6rem);letter-spacing:-.045em;line-height:1.15;margin:0 0 8px}
+
+.trilha{display:flex;align-items:center;gap:6px;padding:22px 0 0;font-size:14px;color:var(--muted);font-weight:600}
+.trilha a{color:var(--muted)!important}
+.bairroTopo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,64px);align-items:center;padding:clamp(20px,3vw,36px) 0 clamp(44px,6vw,72px)}
+.bairroTexto .eyebrow{margin:0}
+.bairroTexto h1{font-size:clamp(2.3rem,4.6vw,3.9rem);font-weight:850;letter-spacing:-.06em;line-height:1;margin:12px 0 24px}
+.bairroTexto h1{color:var(--ink)}
+.bairroTexto h1 small{display:block;font-size:.46em;letter-spacing:-.04em;color:var(--muted);font-weight:700;margin-bottom:6px}
+.placar{background:#fff;border-radius:20px;border-left:7px solid var(--cor);box-shadow:var(--sh);padding:20px 24px;max-width:430px}
+.placar small{display:block;font-size:13px;font-weight:650;color:var(--muted)}
+.placar strong{display:block;font-size:clamp(2.6rem,4.4vw,3.4rem);font-weight:850;letter-spacing:-.055em;line-height:1.05;margin:4px 0 12px;font-variant-numeric:tabular-nums}
+.placar p{margin:10px 0 0;font-size:14px;font-weight:650}
+.placar p span{color:#a6b6b3;margin:0 4px}
+.degraus{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:5px;align-items:center}
+.degraus li{height:9px;border-radius:3px}
+.degraus li[aria-current]{height:16px;outline:2.5px solid var(--ink);outline-offset:1px}
+.bairroTexto .lead{margin:24px 0 26px;max-width:48ch}
+.acoes{display:flex;flex-wrap:wrap;gap:10px}
+.acoes a{display:inline-flex;align-items:center;gap:8px;padding:12px 15px;border-radius:12px;font-size:15px}
+.bairro .acoes .primario{background:var(--teal);color:#fff}
+.bairro .acoes .primario:hover{background:var(--ink);text-decoration:none}
+.bairro .acoes .whats{background:#fff;color:var(--ink);border:1px solid #cbd8d6}
+.bairro .acoes .whats svg{color:#1a8f4c}
+.bairro .acoes .whats:hover{border-color:var(--teal);text-decoration:none}
+
+.vista{position:relative;margin:0;background:var(--stage);border-radius:28px;overflow:hidden;aspect-ratio:5/4}
+.vista>svg:first-child{display:block;width:100%;height:100%}
+.vista path{stroke:#fff;stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.vista path.longe{fill-opacity:.45}
+.vista a:hover path{fill-opacity:1;stroke:var(--ink);stroke-width:1.6}
+.vista path.atual{stroke:var(--ink);stroke-width:3.5}
+.vista text{font-size:var(--f);font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#ffffffd9;stroke-width:3.5;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none;letter-spacing:-.02em}
+.vista text.atual{font-size:calc(var(--f)*1.35);font-weight:850;stroke-width:4.5}
+.localizador{position:absolute;right:14px;bottom:14px;width:clamp(96px,22%,150px);height:auto;background:#fff;border-radius:12px;padding:6px;box-shadow:var(--sh)}
+.localizador path{fill:#d5dfdb;stroke:none}
+.localizador path.aqui{fill:var(--cor)}
+.localizador rect{fill:#00695d1f;stroke:var(--teal);stroke-width:1.5;vector-effect:non-scaling-stroke}
+
+.vizinhanca{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(28px,5vw,64px);padding:clamp(40px,5vw,64px) 0;border-top:1px solid var(--line)}
+.vizinhanca p{color:var(--muted);font-size:15px;max-width:46ch;margin:0 0 14px}
+.listaBairros{list-style:none;margin:0;padding:0;columns:2 250px;column-gap:24px}
+.listaBairros li{break-inside:avoid}
+.listaBairros a{display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:1px solid var(--line);color:var(--ink)!important;font-size:15px}
+.listaBairros a:hover{background:#edf6f3;text-decoration:none!important}
+.listaBairros i{flex:none;width:11px;height:11px;border-radius:50%}
+.listaBairros span{flex:1;min-width:0}
+.listaBairros small{font-size:12px;color:var(--muted);font-weight:650;font-variant-numeric:tabular-nums}
+.listaBairros svg{flex:none;color:var(--muted)}
+
+.leitura{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,64px);padding:clamp(40px,5vw,64px) 0 0;border-top:1px solid var(--line);align-items:start}
+.leitura .ressalva h2{font-size:1.2rem;margin-bottom:10px}
+.bairro .ressalva a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.origem .fontes{margin:12px 0 0}
+.origem .fontes dd a{color:var(--ink)}
+.corrigir{font-size:15px;color:var(--muted);margin:18px 0}
+.bairro .relatar{display:inline-flex;align-items:center;gap:9px;padding:12px 16px;border-radius:12px;background:#eff6f3}
+.todos{margin:48px 0 0;text-align:center;font-size:16px}
+
+.indiceBairros>header{padding:clamp(32px,5vw,56px) 0 clamp(24px,3vw,36px);max-width:760px}
+.indiceBairros h1{font-size:clamp(2.3rem,4.6vw,3.6rem);font-weight:850;letter-spacing:-.06em;line-height:1;margin:0 0 18px}
+.indiceBairros .lead{margin:0}
+.indiceCorpo{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,64px);align-items:start}
+.indiceMapa{position:sticky;top:24px}
+.grupos section{padding:22px 0;border-top:1px solid var(--line)}
+.grupos h2{display:flex;align-items:center;gap:10px;font-size:1.15rem!important;font-variant-numeric:tabular-nums}
+.grupos h2 i{width:14px;height:14px;border-radius:4px}
+.grupos h2 small{margin-left:auto;font-size:13px;color:var(--muted);letter-spacing:0;font-weight:650}
+.grupos ul{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));column-gap:20px}
+.grupos li a{display:flex;align-items:center;justify-content:space-between;min-height:42px;border-bottom:1px solid #edf1f0;color:var(--ink)!important;font-weight:600!important;font-size:15px}
+.grupos li a svg{color:#9db0ad}
+.grupos li a:hover{color:var(--teal)!important;text-decoration:none!important}
+
+@media(max-width:900px){
+ .bairroTopo,.leitura,.indiceCorpo{grid-template-columns:1fr}
+ .vista{order:-1;border-radius:20px}
+ .indiceMapa{position:static;order:-1}
+ .placar{max-width:none}
+ .vista text{font-size:calc(var(--f)*1.6)}
+ .vista text.atual{font-size:calc(var(--f)*2)}
+ .vista text:not(.atual){font-weight:650}
+}
+@media(max-width:840px){
+ .bairro,.indiceBairros{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ .trilha{padding-top:16px}
+ .acoes a{flex:1;justify-content:center}
+}
