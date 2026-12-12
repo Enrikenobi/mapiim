@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import * as ml from 'maplibre-gl';
-import type {Bairro} from './page';
+import type {Bairro} from './explorer';
 import {colors} from './cores';
 
 type Props={rows:Bairro[];active?:Bairro;pick:(b:Bairro)=>void;group:number;reset:number};

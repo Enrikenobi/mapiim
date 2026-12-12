@@ -177,7 +177,7 @@ export default function Municipal({comunidade,distribuicao}:{comunidade:boolean;
   const matches=areas?.features??[];
   return <main className="municipal">
     <div className="eyebrow">{comunidade?'Participação local':'Grande Manaus · Amazonas'}</div>
-    <h1>{comunidade?'Relatos da comunidade':'Indicadores'}</h1>
+    <h1>{comunidade?'Relatos da comunidade':'Dados oficiais'}</h1>
     <p className="intro">{comunidade?'Roubos e furtos de celulares informados pela comunidade. Os relatos não são somados aos registros oficiais.':'Compare os bairros de Manaus e consulte os dados oficiais de celulares por município.'}</p>
     {distribuicao}
     <div className="sectionTitle"><h2>{comunidade?'Relatos publicados':'Celulares por município'}</h2>{comunidade&&<a href="#relatar">Enviar relato ↓</a>}</div>
