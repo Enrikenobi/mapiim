@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 @font-face{font-family:"DM Sans";src:url(/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
-:root{--ink:#102f32;--teal:#007460;--gold:#ffd243;color:var(--ink);background:#f5f7f5;font:16px/1.5 "DM Sans",system-ui,sans-serif;scroll-behavior:smooth}
+:root{--ink:#102f32;--teal:#00695d;--gold:#ffd243;--line:#dfe6e4;--muted:#536970;--stage:#e5ece8;--sh:0 4px 18px #15312e1c,0 1px 4px #101a1d14;--head:74px;color:var(--ink);background:#f5f7f5;font:16px/1.5 "DM Sans",system-ui,sans-serif;scroll-behavior:smooth}
 body{margin:0}
 footer{padding:24px max(4vw,16px);background:var(--ink);color:#eef8f5;font-size:.88rem}
 footer a{color:#e0fff3}

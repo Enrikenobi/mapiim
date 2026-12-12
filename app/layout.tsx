@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import './mapa.css';
+import './inicio.css';
 
 export const metadata: Metadata = {
   title: 'Mapiim · Mapa de ocorrências da Grande Manaus',

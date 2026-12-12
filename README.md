@@ -6,7 +6,7 @@
 
 <p align="center">
   Mapa colaborativo de ocorrências na Grande Manaus<br>
-  <strong><a href="https://mapiim.vercel.app/">Abrir o mapa</a></strong> ·
+  <strong><a href="https://mapiim.vercel.app/mapa">Abrir o mapa</a></strong> ·
   <a href="docs/operacao.md">Guia de operação</a> ·
   <a href="https://github.com/Enrikenobi/mapiim/issues">Sugerir uma melhoria</a>
 </p>
@@ -25,11 +25,13 @@ O **Mapiim** é um projeto cívico, aberto e sem fins lucrativos. Você pode com
 
 ## Como consultar
 
-| Aba | O que você pode fazer |
+A [página inicial](https://mapiim.vercel.app/) explica o projeto e as fontes. A metodologia completa fica em [Sobre os dados](https://mapiim.vercel.app/sobre). O mapa aceita links diretos: `/mapa?bairro=1302603001` abre um bairro, `/mapa?faixa=5` filtra uma faixa e `/mapa?busca=centro` preenche a busca.
+
+| Página | O que você pode fazer |
 | --- | --- |
-| **Mapa** | Busque um bairro pelo nome ou toque na área colorida. Selecione uma faixa na legenda para ver os bairros com volumes semelhantes. |
-| **Indicadores** | Compare quantos bairros aparecem em cada faixa. Consulte também roubos e furtos de celulares por município, tipo e período, quando houver dados. |
-| **Comunidade** | Consulte relatos agrupados ou informe o tipo de ocorrência, o mês e uma localização aproximada. Os relatos ficam separados das estatísticas oficiais. |
+| **[Mapa](https://mapiim.vercel.app/mapa)** | Busque um bairro pelo nome ou toque na área colorida. Selecione uma faixa na legenda para ver os bairros com volumes semelhantes. |
+| **[Dados](https://mapiim.vercel.app/dados)** | Compare quantos bairros aparecem em cada faixa. Consulte também roubos e furtos de celulares por município, tipo e período, quando houver dados. |
+| **[Comunidade](https://mapiim.vercel.app/comunidade)** | Consulte relatos agrupados ou informe o tipo de ocorrência, o mês e uma localização aproximada. Os relatos ficam separados das estatísticas oficiais. |
 
 > [!IMPORTANT]
 > **A cor representa o bairro inteiro.** A busca de uma rua ajuda a localizá-la no mapa. Os dados disponíveis não permitem contar assaltos naquela rua nem estimar o risco de passar por ela. A ausência de dados também não significa que houve zero ocorrências.

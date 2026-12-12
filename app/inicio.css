@@ -1,0 +1,95 @@
+/* Página inicial e Sobre: mesmos tokens da tela do mapa (style.css). */
+.inicio,.sobre{color:var(--ink)}
+.inicio{width:min(1240px,100%);padding:0 max(4vw,20px)}
+.inicio a{color:var(--teal);font-weight:700;text-decoration:none}
+.inicio a:hover{text-decoration:underline}
+.inicio h2{font-size:clamp(1.45rem,2.4vw,1.9rem);letter-spacing:-.045em;line-height:1.15;margin:0 0 12px}
+
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,64px);align-items:center;padding:clamp(36px,6vw,72px) 0 clamp(48px,7vw,88px)}
+.hero h1{font-size:clamp(2.6rem,5.2vw,4.5rem);font-weight:850;letter-spacing:-.06em;line-height:.98;max-width:11ch;margin:0 0 22px}
+.lead{font-size:clamp(1.05rem,1.4vw,1.2rem);line-height:1.55;color:var(--muted);max-width:46ch;margin:0 0 28px}
+.procura{display:flex;align-items:center;flex-wrap:nowrap;gap:12px;max-width:520px;background:#fff;border:1px solid #cbd8d6;border-radius:14px;padding:6px 6px 6px 18px;box-shadow:var(--sh);color:#52686a}
+.procura:focus-within{border-color:var(--teal)}
+.procura input{flex:1;border:0;padding:12px 0;font-size:16px;background:transparent}
+.procura input:focus-visible{outline:0}
+.procura button{background:var(--teal);border:0;color:#fff;font-weight:700;padding:12px 18px;border-radius:10px;white-space:nowrap}
+.procura button:hover{background:var(--ink)}
+.atalhos{display:flex;flex-wrap:wrap;gap:8px 24px;margin:20px 0 0;font-size:15px}
+
+.heroMapa{margin:0;background:var(--stage);border-radius:28px;padding:clamp(14px,2.4vw,28px)}
+.heroMapa svg{display:block;width:100%;height:auto}
+.heroMapa path{stroke:#fff;stroke-width:.7;stroke-linejoin:round;transition:fill-opacity .15s}
+.heroMapa a:hover path{stroke:var(--ink);stroke-width:1.6;paint-order:stroke}
+.heroMapa a:hover{position:relative}
+.heroMapa figcaption{margin-top:14px;font-size:13px;color:var(--muted);font-weight:600}
+.escala{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;font-size:11.5px;font-weight:650;color:var(--ink);text-align:center;white-space:nowrap}
+.escala i{display:block;height:9px;border-radius:2px;margin-bottom:5px}
+@media (prefers-reduced-motion:no-preference){
+ .heroMapa a{animation:surge .55s ease-out both}
+ .heroMapa .f1{animation-delay:.12s}.heroMapa .f2{animation-delay:.24s}.heroMapa .f3{animation-delay:.36s}.heroMapa .f4{animation-delay:.5s}.heroMapa .f5{animation-delay:.66s}
+}
+@keyframes surge{from{opacity:0}}
+
+.faixas{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);padding:clamp(44px,6vw,72px) 0;border-top:1px solid var(--line)}
+.faixasTexto p{color:var(--muted);max-width:44ch}
+.barras{list-style:none;margin:0;padding:0}
+.barras a{display:grid;grid-template-columns:84px minmax(0,1fr) 86px;align-items:center;gap:14px;padding:7px 10px;margin:0 -10px;border-radius:10px;color:var(--ink);font-size:14px}
+.inicio .barras a:hover{background:#edf6f3;text-decoration:none}
+.trilho{background:#f0f3f2;border-radius:6px}
+.trilho i{display:block;height:20px;border-radius:5px}
+.rotulo{font-weight:700;font-variant-numeric:tabular-nums}
+.total{color:var(--muted);font-weight:600;text-align:right}
+
+.caminhos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.caminhos article{margin:0;border-top:0;padding:clamp(28px,4vw,44px) clamp(20px,3vw,36px)}
+.caminhos article:first-child{padding-left:0}
+.caminhos article+article{border-left:1px solid var(--line)}
+.caminhos svg{color:var(--teal)}
+.caminhos h2{font-size:1.3rem;margin:16px 0 8px}
+.caminhos p{color:var(--muted);font-size:15px;margin:0 0 16px}
+
+.confianca{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,64px);padding:clamp(44px,6vw,72px) 0 clamp(56px,7vw,96px);align-items:start}
+.fontes{margin:20px 0 0}
+.fontes div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.fontes dt{font-size:14px;font-weight:700;color:var(--muted)}
+.fontes dd{margin:0}
+.fontes dd a{color:var(--ink)}
+.fontes dd span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.ressalva{background:#fff7d9;border-left:5px solid var(--gold);border-radius:18px;padding:28px}
+.ressalva h3{font-size:1.2rem;letter-spacing:-.035em;margin:0 0 10px}
+.ressalva p{font-size:15px;color:#3d5254;margin:0 0 12px}
+.inicio .ressalva a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+.rodape{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px 48px;padding:40px calc(max(0px,(100% - 1240px)/2) + max(4vw,20px));font-size:14px}
+.rodape .marca{color:#fff;font-size:22px;margin:0}
+.rodape p{color:#b9d3cd;max-width:44ch;margin-top:12px}
+.rodape nav{display:flex;flex-wrap:wrap;align-content:start;gap:10px 22px}
+.rodape a{margin:0;color:#e0fff3;font-weight:600;text-decoration:none}
+.rodape nav a:hover{text-decoration:underline}
+
+.sobre{width:min(760px,100%);padding:clamp(32px,6vw,64px) 20px clamp(56px,8vw,96px)}
+.sobre h1{font-size:clamp(2.2rem,4.5vw,3.2rem);font-weight:850;letter-spacing:-.055em;margin:0 0 16px}
+.sobre h2{font-size:1.35rem;letter-spacing:-.04em;margin:40px 0 8px}
+.sobre p{color:#33494c;line-height:1.65;max-width:66ch}
+.sobre a{color:var(--teal);font-weight:600}
+.sobre table{border-collapse:collapse;margin:20px 0 8px;width:min(420px,100%);font-size:15px}
+.sobre caption{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding-bottom:8px}
+.sobre th{text-align:left;font-size:13px;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--line)}
+.sobre td{padding:8px 0;border-bottom:1px solid var(--line);font-weight:650;font-variant-numeric:tabular-nums}
+.sobre td i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:10px}
+.sobre th:last-child,.sobre td:last-child{text-align:right}
+
+@media(max-width:900px){
+ .hero,.faixas,.confianca{grid-template-columns:1fr}
+ .hero h1{max-width:14ch}
+ .caminhos{grid-template-columns:1fr}
+ .caminhos article,.caminhos article:first-child{padding:28px 0}
+ .caminhos article+article{border-left:0;border-top:1px solid var(--line)}
+}
+@media(max-width:840px){
+ .rodape{grid-template-columns:1fr;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .fontes div{grid-template-columns:1fr;gap:4px}
+ .escala{font-size:clamp(8.5px,2.5vw,11.5px)}
+ .barras a{grid-template-columns:74px minmax(0,1fr) 74px;gap:10px;font-size:13px}
+ .procura button{padding:12px 14px}
+}
