@@ -1,0 +1,97 @@
+/* Dados (/dados), Comunidade (/comunidade) e Moderação. Tokens e componentes em style.css. */
+.dados{width:min(var(--page-w),100%);margin:0 auto;padding:0 var(--gutter) clamp(56px,7vw,96px)}
+.paginaTopo{display:grid;justify-items:start;padding:clamp(32px,5vw,56px) 0 clamp(24px,3vw,36px);max-width:760px}
+.paginaTopo h1{font-size:clamp(2.3rem,4.6vw,3.6rem);font-weight:850;letter-spacing:-.06em;line-height:1;margin:12px 0 18px}
+.paginaTopo .lead{margin:0}
+.paginaTopo .botao{margin-top:24px}
+.dados h2{font-size:clamp(1.3rem,2vw,1.6rem);letter-spacing:-.045em;line-height:1.15;margin:0}
+.dados .hint{margin:6px 0 0}
+
+/* Distribuição dos bairros por faixa */
+.distribuicao{padding:clamp(20px,3vw,32px)}
+.distribuicao>.hint{margin:6px 0 18px;max-width:60ch}
+.distribuicao .sources{margin-top:20px}
+
+/* Consulta: painel + mapa, como na tela do mapa */
+.consulta{padding-top:clamp(40px,5vw,64px)}
+.secaoTopo{margin-bottom:18px;max-width:66ch}
+.consultaCorpo{display:grid;grid-template-columns:clamp(320px,30vw,380px) minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;min-height:620px}
+.consultaPainel{padding:24px;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.filtros{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.filtros .largo{grid-column:1/-1}
+.busca{margin:16px 0 0}
+.busca summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--teal);font-weight:650;font-size:14px;list-style:none}
+.busca summary::-webkit-details-marker{display:none}
+.busca form{display:flex;gap:8px;margin-top:10px}
+.busca form .botao{min-height:44px}
+.busca ul{list-style:none;margin:6px 0 0;padding:0}
+.busca .item svg{margin:0;color:var(--teal)}
+.resultado{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.resultado h3{font-size:20px;letter-spacing:-.04em;margin:0}
+.resultado h4{font-size:14px;margin:20px 0 4px}
+.resultado .metric{font-size:14px;color:var(--muted)}
+.resultado .metric strong{color:var(--ink)}
+.resultado .metric .hint{font-size:13px;margin-top:8px}
+.metric.comunitario{--cor:#b0531c}
+.ocorrencias{list-style:none;margin:0;padding:0}
+.ocorrencias li{padding:12px 0;border-bottom:1px solid var(--line)}
+.ocorrencias b{font-size:14px}
+.ocorrencias strong{font-size:20px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ocorrencias .trilho{display:block;margin:6px 0}
+.ocorrencias .trilho i{height:10px;background:var(--teal)}
+.ocorrencias small{font-size:12px;color:var(--muted)}
+.ocorrencias a,.resultado .metric a{color:inherit}
+.consultaPainel .sources{margin-top:auto}
+.consultaMapa{position:relative;isolation:isolate;background:var(--stage);min-width:0}
+.consultaMapa .map{position:absolute;inset:0}
+.picking .maplibregl-canvas{cursor:crosshair!important}
+.consultaMapa .maplibregl-ctrl-top-right{top:12px;right:12px}
+.consultaMapa .maplibregl-ctrl-group{box-shadow:var(--sh);border-radius:var(--r);overflow:hidden}
+.consultaMapa .maplibregl-ctrl-group button{width:40px;height:40px}
+.aviso,.legenda{position:absolute;left:18px;margin:0;background:var(--surface);box-shadow:var(--sh);border-radius:var(--r-md);font-size:13px}
+.aviso{top:18px;max-width:calc(100% - 90px);padding:10px 14px;font-weight:600}
+.legenda{bottom:22px;display:flex;align-items:center;gap:10px;padding:12px 16px;max-width:min(460px,calc(100% - 36px));color:var(--muted)}
+.legenda i{flex:none;width:22px;height:14px;border-radius:4px}
+.legenda .cobertura{background:#00695d55;border:2px dashed var(--teal)}
+.legenda .celulas{background:linear-gradient(90deg,#d28426,#9f4915,#672325)}
+.municipal-label{display:grid;gap:1px;padding:8px 12px;border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:var(--sh);border-left:4px solid var(--teal);white-space:nowrap;pointer-events:none;font:13px/1.3 "DM Sans",system-ui,sans-serif}
+.municipal-label b{font-size:12px;color:var(--muted);font-weight:700}
+.municipal-label span{font-size:18px;font-weight:800;letter-spacing:-.03em}
+.municipal-label small{font-size:11px;color:var(--muted)}
+
+/* Formulário de relato */
+.relato{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);margin-top:clamp(40px,5vw,64px);padding:clamp(24px,3vw,36px);scroll-margin-top:20px}
+.relato h2{margin-bottom:10px}
+.relato form{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start}
+.relato label>span,.passo>span{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650}
+.relato b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--tint);color:var(--teal);font-size:12px}
+.passo{display:grid;gap:6px;grid-column:1/-1}
+.passo .botao{justify-self:start}
+.relato .enviar{grid-column:1/-1;justify-self:start;min-width:180px}
+.relato [role=status]{grid-column:1/-1;margin:0}
+
+/* Moderação */
+.moderacao{width:min(760px,100%);min-height:calc(100dvh - var(--head) - 180px);margin:0 auto;padding:clamp(32px,5vw,56px) var(--gutter) 96px}
+.moderacao h1{font-size:clamp(2rem,4vw,2.8rem);font-weight:850;letter-spacing:-.055em;margin:12px 0 24px}
+.moderacao form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.moderacao .acoesFila{display:flex;flex-wrap:wrap;gap:10px}
+.fila{list-style:none;margin:20px 0 0;padding:0}
+.fila li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+.fila p{margin:0;font-size:14px}
+.fila p small{display:block;color:var(--muted);font-size:13px}
+
+@media(max-width:900px){
+ .consultaCorpo{grid-template-columns:1fr;min-height:0}
+ .consultaMapa{order:-1;height:clamp(340px,55dvh,520px)}
+ .consultaPainel{border-right:0}
+ .relato{grid-template-columns:1fr}
+}
+@media(max-width:840px){
+ .moderacao{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ .consultaPainel{padding:20px}
+ .legenda{left:10px;bottom:10px;max-width:calc(100% - 20px);font-size:12px;padding:10px 12px}
+ .aviso{left:10px;top:10px}
+ .relato form{grid-template-columns:1fr}
+ .relato .botao{width:100%}
+ .moderacao form{grid-template-columns:1fr}
+}

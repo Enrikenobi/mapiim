@@ -31,7 +31,7 @@ export default function Inicio(){
     <form className="procura" action="/mapa" role="search">
      <Search size={20} aria-hidden/>
      <input name="busca" aria-label="Nome do bairro" placeholder="Nome do seu bairro" autoComplete="off"/>
-     <button>Ver no mapa</button>
+     <button className="botao">Ver no mapa</button>
     </form>
     <p className="atalhos"><Link href="/mapa">Abrir o mapa completo</Link><Link href="/bairros">Ver os 63 bairros</Link><Link href="/sobre">Como lemos os dados</Link></p>
    </div>

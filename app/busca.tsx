@@ -1,5 +1,6 @@
 'use client';
 import { FormEvent, useState } from 'react';
+import {MapPin, Search} from 'lucide-react';
 
 interface Place { title:string; lon:number; lat:number }
 export default function Busca({ locate }: { locate:(lon:number,lat:number)=>void }) {
@@ -26,12 +27,13 @@ export default function Busca({ locate }: { locate:(lon:number,lat:number)=>void
     } catch {setStatus('Busca por rua indisponível. A busca por município continua disponível.');}
     finally {setBusy(false);}
   }
-  return <details className="address"><summary>Buscar rua ou lugar</summary>
+  return <details className="busca"><summary><Search size={16} aria-hidden/>Buscar rua ou lugar</summary>
     <form onSubmit={search}>
-      <label>Rua ou lugar<input type="search" name="local" placeholder="Ex. Avenida Eduardo Ribeiro" minLength={3} maxLength={120} required/></label>
-      <button disabled={busy}>Buscar</button>
+      <label className="sr-only" htmlFor="busca-local">Rua ou lugar</label>
+      <input id="busca-local" type="search" name="local" placeholder="Ex. Avenida Eduardo Ribeiro" minLength={3} maxLength={120} required/>
+      <button className="botao pequeno" disabled={busy}>Buscar</button>
     </form>
-    <p role="status">{status}</p>
-    {!!results.length && <ul>{results.map(({title,lon,lat},i)=><li key={i}><button onClick={()=>locate(lon,lat)}>{title}</button></li>)}</ul>}
+    <p className="hint" role="status">{status}</p>
+    {!!results.length && <ul>{results.map(({title,lon,lat},i)=><li key={i}><button className="item" onClick={()=>locate(lon,lat)}><MapPin size={15} aria-hidden/>{title}</button></li>)}</ul>}
   </details>;
 }

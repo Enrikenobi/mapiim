@@ -2,7 +2,7 @@ import {ImageResponse} from 'next/og';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {enquadrar,vistaSvg} from '../vista';
-import {colors} from '../../cores';
+import {colors,tema} from '../../cores';
 import {faixas} from '../../fontes';
 import {bairros,porSlug,vizinhosDe} from '../../../lib/bairros';
 
@@ -13,7 +13,7 @@ export const dynamicParams=false;
 export const generateStaticParams=()=>bairros().map(b=>({slug:b.slug}));
 
 const fonte=(peso:number)=>readFileSync(join(process.cwd(),`lib/og/dm-sans-latin-${peso}-normal.woff`));
-const ink='#102f32',muted='#536970';
+const {ink,muted}=tema;
 
 /** Imagem que aparece ao colar o link no WhatsApp e nas redes. */
 export default async function Imagem({params}:{params:Promise<{slug:string}>}){
@@ -23,7 +23,7 @@ export default async function Imagem({params}:{params:Promise<{slug:string}>}){
  const icone='data:image/svg+xml;base64,'+readFileSync(join(process.cwd(),'app/icon.svg')).toString('base64');
  const tamanho=b.nome.length>20?58:b.nome.length>13?70:84;
  return new ImageResponse(
-  <div style={{display:'flex',width:'100%',height:'100%',background:'#f5f7f5',fontFamily:'DM Sans',color:ink}}>
+  <div style={{display:'flex',width:'100%',height:'100%',background:tema.page,fontFamily:'DM Sans',color:ink}}>
    <div style={{display:'flex',flexDirection:'column',width:680,padding:'52px 56px 44px'}}>
     <div style={{display:'flex',alignItems:'center',gap:14,fontSize:34,fontWeight:800,letterSpacing:-1.6}}>
      <img src={icone} width={46} height={46}/>Mapiim

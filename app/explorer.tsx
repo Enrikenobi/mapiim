@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {usePathname,useRouter} from 'next/navigation';
 import {X, ChevronRight, MapPin, ArrowLeft, List, Info, Search, Maximize} from 'lucide-react';
 import Topo from './topo';
+import Rodape from './rodape';
 import Municipal from './municipal';
 import Mapa from './mapa';
 import type {MultiPolygon} from 'geojson';
@@ -53,20 +54,22 @@ export default function Explorer(){
  const k=selected?.faixa??(group<0?5:group);
  const same=rows.filter(b=>b.faixa===k&&b.id!==selected?.id);
  const found=rows.filter(b=>norm(b.nome).includes(norm(query)));
- const loading=error?<p role="alert">Não foi possível carregar os bairros. <button onClick={()=>location.reload()}>Tentar novamente</button></p>:<p role="status">Carregando bairros…</p>;
+ const loading=error?<p role="alert">Não foi possível carregar os bairros. <button className="botao pequeno secundario" onClick={()=>location.reload()}>Tentar novamente</button></p>:<p role="status">Carregando bairros…</p>;
  const item=(b:Bairro)=><button className="item" key={b.id} onClick={()=>choose(b)}>
   <i style={{background:colors[b.faixa]}}/>{b.nome}<ChevronRight size={17}/></button>;
  const info=<div className="sources">
   <a href={rows[0]?.fonte} target="_blank" rel="noreferrer">Fonte · SSP-AM · Anuário 2026, mapa 4</a><br/>
   <a href={ibge} target="_blank" rel="noreferrer">Limites · IBGE, Censo 2022</a> · Leitura preliminar
   <button className="link" onClick={()=>about.current?.showModal()}><Info size={16}/>Como interpretar os dados</button></div>;
- const chart=<section className="card chart"><div className="between"><h2>Roubo a transeunte em Manaus</h2><span className="chip">2025</span></div>
-  <p>Quantos bairros estão em cada faixa de ocorrências?</p>
-  {rows.length?ranges.map((label,i)=>{
+ const maior=Math.max(1,...ranges.map((_,i)=>rows.filter(b=>b.faixa===i).length));
+ const chart=<section className="cartao distribuicao" aria-labelledby="faixas-titulo">
+  <div className="between"><h2 id="faixas-titulo">Roubo a transeunte em Manaus</h2><span className="chip">2025 · SSP-AM</span></div>
+  <p className="hint">Quantos bairros ficaram em cada faixa de registros. Toque em uma barra para ver esses bairros no mapa.</p>
+  {rows.length?<ul className="barras">{ranges.map((label,i)=>{
     const n=rows.filter(b=>b.faixa===i).length;
-    return <button key={i} className="rangeBar" onClick={()=>go(0,i)}><span>{label}</span><span><i style={{background:colors[i],width:n/21*100+'%'}}/></span><b>{n}</b></button>
-  }):loading}
-  <p className="hint">Toque em uma barra para abrir os bairros no mapa.</p>{info}</section>;
+    return <li key={i}><button onClick={()=>go(0,i)}><span className="rotulo">{label}</span><span className="trilho"><i style={{background:colors[i],width:n/maior*100+'%'}}/></span><span className="total">{n} {n===1?'bairro':'bairros'}</span></button></li>
+  }).reverse()}</ul>:loading}
+  {info}</section>;
  return <>
  <Topo/>
  {tab===0?<main className="explorer">
@@ -86,7 +89,7 @@ export default function Explorer(){
       <p>Cada bairro em destaque teve de {ranges[k].replace('–',' a ')} registros no ano.</p></div></div>}
     <div className="between"><h2>{selected?'Na mesma faixa':list?'Todos os bairros':group<0?'Bairros em destaque':'Bairros na faixa'}</h2>{!list&&<span className="chip">{ranges[k]}</span>}</div>
     <div className="names">{(list?rows:same).map(item)}</div>
-    {group>=0||list||selected?<button className="outline" onClick={()=>clear()}>Voltar à visão geral</button>:<button className="outline" onClick={()=>{setList(true);panel.current?.scrollTo({top:225,behavior:'smooth'})}}><List size={18}/>Ver os 63 bairros</button>}
+    {group>=0||list||selected?<button className="botao secundario" onClick={()=>clear()}>Voltar à visão geral</button>:<button className="botao secundario" onClick={()=>{setList(true);panel.current?.scrollTo({top:225,behavior:'smooth'})}}><List size={18}/>Ver os 63 bairros</button>}
    </>}
    {info}
   </aside>
@@ -101,7 +104,7 @@ export default function Explorer(){
    <div className="key"><div className="between"><b>Registros por bairro</b><span>2025 · SSP-AM</span></div>
     <div className="ramp">{ranges.map((r,i)=><button key={r} aria-label={'Faixa '+r} aria-pressed={group===i} onClick={()=>clear(i===group?-1:i)}><i style={{background:colors[i]}}/>{r}</button>)}</div></div>
   </section>
- </main>:<Municipal key={tab} comunidade={tab===2} distribuicao={tab===1?chart:null}/>}
+ </main>:<><Municipal key={tab} comunidade={tab===2} distribuicao={tab===1?chart:null}/><Rodape/></>}
  <dialog ref={about} aria-label="Sobre os dados">
   <div className="between"><h2>Sobre os dados</h2><button aria-label="Fechar" onClick={()=>about.current?.close()}><X/></button></div>
   <h3>Os números são intervalos</h3><p>O mapa 4 do Anuário 2026 da SSP-AM mostra seis faixas anuais de roubo a transeunte em 2025. A equipe associou as cores e siglas do mapa aos 63 bairros do IBGE. Essa leitura é preliminar e pode receber correções.</p>
