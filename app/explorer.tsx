@@ -27,16 +27,19 @@ export default function Explorer(){
    clear(k);
    if(i!==tab)router.push(k<0?paths[i]:paths[i]+'?faixa='+k);
  }
- const opened=useRef(false);
+ const applied=useRef(''),[history,moved]=useState(0);
+ useEffect(()=>{const f=()=>moved(n=>n+1);addEventListener('popstate',f);return()=>removeEventListener('popstate',f)},[]);
  useEffect(()=>{
    // /mapa?bairro=1302603001, /mapa?faixa=5 e /mapa?busca=centro abrem o mapa já filtrado.
-   if(opened.current||!rows.length||tab!==0)return;opened.current=true;
+   // Reaplica sempre que a URL do mapa muda, inclusive ao voltar no histórico.
+   if(!rows.length||tab!==0||location.search===applied.current)return;
+   applied.current=location.search;
    const q=new URLSearchParams(location.search),b=rows.find(r=>r.id===q.get('bairro')),f=Number(q.get('faixa'));
    const termo=q.get('busca')?.trim()||'',achados=termo?rows.filter(r=>norm(r.nome).includes(norm(termo))):[];
    if(b)choose(b);else if(achados.length===1)choose(achados[0]);
-   else if(termo){search(termo);setShow(true)}
-   else if(q.has('faixa')&&f>=0&&f<6)filter(f);
- },[rows,tab]);
+   else if(termo){clear();search(termo);setShow(true)}
+   else clear(q.has('faixa')&&f>=0&&f<6?f:-1);
+ },[rows,tab,history]);
  useEffect(()=>{
    const c=new AbortController();
    fetch('/api/bairros',{signal:c.signal}).then(async r=>{
