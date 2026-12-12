@@ -7,17 +7,17 @@ import Municipal from './municipal';
 import Mapa from './mapa';
 import type {MultiPolygon} from 'geojson';
 
-export type Bairro={id:string;nome:string;sigla:string;faixa:number;geom:MultiPolygon;centro:[number,number];fonte:string;importado:string};
+export type Bairro={id:string;nome:string;sigla:string;faixa:number;geom:MultiPolygon;centro:[number,number]};
 import {colors} from './cores';
 import {slug} from '../lib/slug';
-import {faixas as ranges,ibge} from './fontes';
+import {faixas as ranges,ibge,anuario} from './fontes';
 const norm=(s:string)=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
 const paths=['/mapa','/dados','/comunidade'];
 
 /** Mapa, dados e comunidade compartilham o estado: os bairros carregam uma vez só. */
 export default function Explorer(){
  const pathname=usePathname(),router=useRouter();
- const tab=Math.max(0,paths.indexOf(pathname)),[rows,setRows]=useState<Bairro[]>([]),[error,setError]=useState(false);
+ const tab=Math.max(0,paths.indexOf(pathname)),[rows,setRows]=useState<Bairro[]>([]),[error,setError]=useState(false),[importado,setImportado]=useState('');
  const [selected,select]=useState<Bairro>(),[group,filter]=useState(-1),[list,setList]=useState(false);
  const [query,search]=useState(''),[reset,center]=useState(0),[show,setShow]=useState(false);
  const about=useRef<HTMLDialogElement>(null);
@@ -43,10 +43,11 @@ export default function Explorer(){
  },[rows,tab,history]);
  useEffect(()=>{
    const c=new AbortController();
-   fetch('/api/bairros',{signal:c.signal}).then(async r=>{
+   // Arquivo estático gerado no build (scripts/mapa-estatico.mjs): o mapa abre mesmo com o banco fora do ar.
+   fetch('/geo/bairros.json',{signal:c.signal}).then(async r=>{
     if(!r.ok)throw Error();
     const d=await r.json();if(d.bairros.length!==63)throw Error();
-    setRows(d.bairros.sort((a:Bairro,b:Bairro)=>a.nome.localeCompare(b.nome,'pt-BR')));
+    setRows(d.bairros.sort((a:Bairro,b:Bairro)=>a.nome.localeCompare(b.nome,'pt-BR')));setImportado(d.importado);
    }).catch(()=>{if(!c.signal.aborted)setError(true)});
    return ()=>c.abort();
  },[]);
@@ -57,7 +58,7 @@ export default function Explorer(){
  const item=(b:Bairro)=><button className="item" key={b.id} onClick={()=>choose(b)}>
   <i style={{background:colors[b.faixa]}}/>{b.nome}<ChevronRight size={17}/></button>;
  const info=<div className="sources">
-  <a href={rows[0]?.fonte} target="_blank" rel="noreferrer">Fonte · SSP-AM · Anuário 2026, mapa 4</a><br/>
+  <a href={anuario} target="_blank" rel="noreferrer">Fonte · SSP-AM · Anuário 2026, mapa 4</a><br/>
   <a href={ibge} target="_blank" rel="noreferrer">Limites · IBGE, Censo 2022</a> · Leitura preliminar
   <button className="link" onClick={()=>about.current?.showModal()}><Info size={16}/>Como interpretar os dados</button></div>;
  const chart=<section className="card chart"><div className="between"><h2>Roubo a transeunte em Manaus</h2><span className="chip">2025</span></div>
@@ -107,8 +108,8 @@ export default function Explorer(){
   <h3>Os números são intervalos</h3><p>O mapa 4 do Anuário 2026 da SSP-AM mostra seis faixas anuais de roubo a transeunte em 2025. A equipe associou as cores e siglas do mapa aos 63 bairros do IBGE. Essa leitura é preliminar e pode receber correções.</p>
   <p>A cor representa o total registrado no bairro. Ela não mede o risco individual, a circulação de pessoas ou o número de roubos em uma rua.</p>
   <h3>Outras camadas</h3><p>Dados traz indicadores municipais de celulares. Comunidade reúne relatos voluntários em áreas aproximadas, após moderação. Ausência de dados não significa ausência de ocorrências.</p>
-  {rows[0]&&<p><a href={rows[0].fonte} target="_blank" rel="noreferrer">Consultar o mapa original da SSP-AM</a> · <a href={ibge}>Malha do IBGE</a></p>}
-  {rows[0]&&<p>Importação da malha e faixas em {new Date(rows[0].importado).toLocaleDateString('pt-BR',{timeZone:'America/Manaus'})}.</p>}
+  <p><a href={anuario} target="_blank" rel="noreferrer">Consultar o mapa original da SSP-AM</a> · <a href={ibge}>Malha do IBGE</a></p>
+  {importado&&<p>Importação da malha e faixas em {new Date(importado+'T12:00:00Z').toLocaleDateString('pt-BR',{timeZone:'America/Manaus'})}.</p>}
   <a href="/sobre">Metodologia completa</a> · <a href="https://github.com/Enrikenobi/mapiim">Código no GitHub</a>
  </dialog>
  </>;
