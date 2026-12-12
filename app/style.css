@@ -56,6 +56,7 @@ button:disabled{opacity:.55;cursor:default}
 .botao.suave{background:var(--tint);color:var(--teal)}
 .botao.suave:hover:not(:disabled){background:#e2f0eb}
 .botao.ativo{background:var(--tint);color:var(--teal);border-color:var(--teal)}
+.botao.longo{white-space:normal;justify-content:flex-start;text-align:left}
 .botao.pequeno{min-height:36px;padding:7px 12px;font-size:14px;border-radius:var(--r)}
 
 /* Cabeçalho */

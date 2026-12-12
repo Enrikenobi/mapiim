@@ -93,7 +93,7 @@ export default async function PaginaBairro({params}:Props){
      <div><dt>Limites</dt><dd><a href={ibge}>Malha de bairros do IBGE, Censo 2022</a><span>Código do bairro {b.id}.</span></dd></div>
     </dl>
     <p className="corrigir">Viu algo errado? <a href={repositorio+'/issues/new?title='+encodeURIComponent('Correção: '+b.nome)}>Sugira uma correção</a>.</p>
-    <Link className="botao suave" href="/comunidade#relatar"><MessagesSquare size={18} aria-hidden/>Teve o celular roubado? Conte o que aconteceu</Link>
+    <Link className="botao suave longo" href="/comunidade#relatar"><MessagesSquare size={18} aria-hidden/>Teve o celular roubado? Conte o que aconteceu</Link>
    </div>
   </section>
   <p className="todos"><Link href="/bairros">Ver os 63 bairros de Manaus</Link></p>
