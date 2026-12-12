@@ -20,27 +20,21 @@ function carregar(){
  return cache;
 }
 
-// Dois bairros são vizinhos quando ao menos cinco vértices de um ficam a menos de ~40 m do outro.
-// A malha do IBGE compartilha os vértices das divisas, então isso basta e evita PostGIS no build.
+// Dois bairros são vizinhos quando compartilham ao menos um trecho de divisa.
+// A malha do IBGE usa os mesmos vértices dos dois lados da divisa, então basta comparar os segmentos.
 function vizinhanca(linhas:Linha[]){
- const passo=.00036,celula=(x:number,y:number)=>Math.floor(x/passo)+':'+Math.floor(y/passo);
- const grade=new Map<string,Set<string>>();
- for(const l of linhas)for(const anel of l.geom.coordinates)for(const [x,y] of anel){
-  const k=celula(x,y);if(!grade.has(k))grade.set(k,new Set());grade.get(k)!.add(l.id);
- }
- const toque=new Map<string,Map<string,number>>();
+ const ponto=([x,y]:number[])=>x.toFixed(6)+','+y.toFixed(6);
+ const donos=new Map<string,Set<string>>();
  for(const l of linhas){
-  const toques=new Map<string,number>();
-  for(const [x,y] of l.geom.coordinates[0]){
-   const perto=new Set<string>();
-   for(const dx of [-1,0,1])for(const dy of [-1,0,1])
-    for(const id of grade.get(celula(x+dx*passo,y+dy*passo))??[])if(id!==l.id)perto.add(id);
-   for(const id of perto)toques.set(id,(toques.get(id)??0)+1);
+  const anel=l.geom.coordinates[0];
+  for(let i=1;i<anel.length;i++){
+   const k=[ponto(anel[i-1]),ponto(anel[i])].sort().join('|');
+   if(!donos.has(k))donos.set(k,new Set());donos.get(k)!.add(l.id);
   }
-  toque.set(l.id,toques);
  }
- const n=(a:string,b:string)=>toque.get(a)?.get(b)??0;
- return new Map(linhas.map(l=>[l.id,linhas.filter(o=>o.id!==l.id&&Math.max(n(l.id,o.id),n(o.id,l.id))>=5).map(o=>o.id)]));
+ const vizinhos=new Map<string,Set<string>>(linhas.map(l=>[l.id,new Set()]));
+ for(const ids of donos.values())if(ids.size>1)for(const a of ids)for(const b of ids)if(a!==b)vizinhos.get(a)!.add(b);
+ return new Map([...vizinhos].map(([id,v])=>[id,[...v]]));
 }
 
 export const bairros=()=>carregar().lista;
