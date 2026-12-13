@@ -87,6 +87,17 @@ npm run build
 npm start -- --hostname 127.0.0.1 --port 3031
 ```
 
+### Lint e testes
+
+```bash
+npm run lint        # oxlint: React, Next.js, acessibilidade e imports
+npm run typecheck   # TypeScript
+npm test            # Vitest: bairros, vizinhanças, faixas, filtros da URL e rotas da API sem banco
+npm run build && npm run test:e2e   # Playwright em tela de celular, contra o build e sem banco
+```
+
+O CI roda tudo isso em cada push e pull request. Na primeira vez, instale o navegador com `npx playwright install chromium`.
+
 Use `npm run dev` durante o desenvolvimento. Mantenha as credenciais fora do Git. A aplicação usa uma conta restrita e as migrações usam uma conexão administrativa separada.
 
 ### Consultar a API pública
@@ -101,7 +112,7 @@ O [guia técnico](docs/operacao.md) detalha as rotas, a [extração das faixas](
 ## Como contribuir
 
 - Para corrigir um dado, [abra uma issue](https://github.com/Enrikenobi/mapiim/issues/new) com o bairro ou município, o período, a página e o link da fonte pública. Não envie dados pessoais nem locais exatos de vítimas.
-- Para mudar o código, crie uma branch no seu fork, execute `npm run check` e `npm run build` e envie um pull request. Em mudanças visuais, inclua capturas de computador e celular.
+- Para mudar o código, crie uma branch no seu fork, execute `npm run lint`, `npm test`, `npm run check` e `npm run build` e envie um pull request. Em mudanças visuais, inclua capturas de computador e celular.
 - O [GitHub Actions](.github/workflows/validar.yml) valida os arquivos e a compilação. A importação de dados e a publicação de relatos são operações separadas.
 
 ## Licença

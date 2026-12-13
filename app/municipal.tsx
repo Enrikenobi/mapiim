@@ -109,11 +109,12 @@ export default function Municipal({comunidade,distribuicao}:{comunidade:boolean;
   },[]);
 
   useEffect(()=>{
-    if(!ready || !areas)return;
+    const m=map.current;
+    if(!ready || !areas || !m)return;
     const official=new Set(layer==='oficial'?data.oficial.map(row=>row.municipio):[]);
-    (map.current?.getSource('areas') as maplibre.GeoJSONSource).setData({...areas,features:areas.features.map(f=>
+    (m.getSource('areas') as maplibre.GeoJSONSource).setData({...areas,features:areas.features.map(f=>
       ({...f,properties:{...f.properties,covered:official.has(f.properties.codarea)}}))});
-    (map.current?.getSource('cells') as maplibre.GeoJSONSource).setData({type:'FeatureCollection',
+    (m.getSource('cells') as maplibre.GeoJSONSource).setData({type:'FeatureCollection',
       features:layer==='comunidade'?data.cells.map(({geom,...properties})=>({type:'Feature',geometry:geom,properties})):[]});
   },[areas,data,layer,ready]);
 
